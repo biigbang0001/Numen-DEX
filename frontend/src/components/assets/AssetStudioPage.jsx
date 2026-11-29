@@ -13,6 +13,9 @@ import AssetReviewStep from "./AssetReviewStep";
 import SimpleTokenStep from "./SimpleTokenStep";
 import { simpleTokenForm, validateSimpleToken } from "../../services/simpleToken";
 import useAssetCreation from "../../hooks/useAssetCreation";
+import useTokenImport from "../../hooks/useTokenImport";
+import TokenImportAction from "../common/TokenImportAction";
+import { assetLogoUrl } from "../../services/api";
 import { NUMEN_NETWORK } from "../../config/network";
 
 const SIMPLE_STEPS = [
@@ -127,6 +130,16 @@ const createInitialForm = (
     account || "",
 });
 
+function createdToken(result) {
+  if (result?.standard !== "fungible") return null;
+  return {
+    address: result.assetAddress,
+    symbol: result.config.symbol,
+    decimals: result.config.decimals,
+    image: result.logoVersion ? assetLogoUrl(result.assetAddress, result.logoVersion) : undefined,
+  };
+}
+
 function AssetStudioPage({
   account,
   connecting,
@@ -143,6 +156,8 @@ function AssetStudioPage({
     create: createAsset,
     resetCreation,
   } = useAssetCreation();
+  const walletImport = useTokenImport();
+  const tokenToImport = createdToken(creationResult);
   const [logoEditorOpen, setLogoEditorOpen] = useState(false);
   const [advanced, setAdvanced] = useState(false);
 
@@ -744,7 +759,9 @@ function AssetStudioPage({
     setValidationError("");
 
     try {
-      await createAsset({ form, account });
+      const result = await createAsset({ form, account });
+      const token = createdToken(result);
+      if (token) void walletImport.request(token, result.creator);
     } catch {
       // The hook exposes the user-facing error.
     }
@@ -1077,8 +1094,8 @@ function AssetStudioPage({
             )}
 
             {creationResult && (
-              <div className="asset-studio-review-section asset-studio-result-success" role="status">
-                <div className="asset-studio-section-heading">
+              <div className="asset-studio-review-section asset-studio-result-success">
+                <div className="asset-studio-section-heading" role="status">
                   <h3>✓ Asset created successfully</h3>
                   <p>The contract and Numen Asset Registry record were created successfully.</p>
                 </div>
@@ -1109,6 +1126,18 @@ function AssetStudioPage({
                 </div>
 
                 {creationResult.logoVersion && <p>DEX logo published.</p>}
+                {tokenToImport && (
+                  <TokenImportAction
+                    token={tokenToImport}
+                    walletImport={walletImport}
+                    account={account}
+                    isNumenNetwork={isNumenNetwork}
+                    connecting={connecting}
+                    onConnect={onConnect}
+                    onSwitchNetwork={onSwitchNetwork}
+                    className="asset-studio-secondary-button"
+                  />
+                )}
                 {creationResult.warnings?.map((warning) => (
                   <div className="asset-studio-message" key={warning}>{warning}</div>
                 ))}

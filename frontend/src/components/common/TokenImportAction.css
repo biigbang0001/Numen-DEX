@@ -1,0 +1,23 @@
+.token-import-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  scroll-margin-block: 80px 96px;
+}
+
+.token-import-action [role="status"] {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.token-import-action [role="status"]:empty {
+  display: none;
+}
+
+.token-import-action button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

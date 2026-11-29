@@ -980,6 +980,10 @@
   margin-top: 24px;
 }
 
+.asset-studio-result-success .token-import-action {
+  margin-top: 14px;
+}
+
 .asset-studio-review-grid {
   display: grid;
   grid-template-columns:
@@ -1485,15 +1489,15 @@
 }
 
 
-.asset-studio-review-section[role="status"] .asset-studio-section-heading h3 {
+.asset-studio-result-success .asset-studio-section-heading h3 {
   color: #22c55e !important;
 }
 
-.asset-studio-review-section[role="status"] .asset-studio-section-heading p {
+.asset-studio-result-success .asset-studio-section-heading p {
   color: #86efac;
 }
 
-[data-theme="light"] .asset-studio-review-section[role="status"] .asset-studio-section-heading p {
+[data-theme="light"] .asset-studio-result-success .asset-studio-section-heading p {
   color: #15803d;
 }
 

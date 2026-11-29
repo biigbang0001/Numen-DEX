@@ -1,11 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { getLogoCatalog, assetLogoUrl } from "../../services/api";
+import { useEffect, useState } from "react";
+import { getLogoCatalog } from "../../services/api";
+import usePublishedLogo, { AssetLogoCatalog } from "../../hooks/usePublishedLogo";
 import { isOfficialTokenLogo, getLocalTokenLogo } from "../../config/tokenLogos";
 import { artworkFrame } from "../../services/logoArtwork";
 import { LOGO_SIZE } from "../../../../config/assetLogo.mjs";
 import "./TokenLogo.css";
-
-const Catalog = createContext({});
 
 export function AssetLogoProvider({ children }) {
   const [versions, setVersions] = useState({});
@@ -30,7 +29,7 @@ export function AssetLogoProvider({ children }) {
       window.removeEventListener("numendex:logo", published);
     };
   }, []);
-  return <Catalog.Provider value={versions}>{children}</Catalog.Provider>;
+  return <AssetLogoCatalog.Provider value={versions}>{children}</AssetLogoCatalog.Provider>;
 }
 
 function getPublishedLogoTransform(image) {
@@ -51,9 +50,8 @@ function getPublishedLogoTransform(image) {
 }
 
 export function AssetLogo({ token, address = token?.address, symbol = token?.symbol }) {
-  const versions = useContext(Catalog);
-  const version = versions[String(address || "").toLowerCase()];
-  const src = version ? assetLogoUrl(address, version) : token?.logoURI || (isOfficialTokenLogo(address) ? getLocalTokenLogo(address) : "");
+  const published = usePublishedLogo(address);
+  const src = published || token?.logoURI || (isOfficialTokenLogo(address) ? getLocalTokenLogo(address) : "");
   const [failed, setFailed] = useState("");
   const [framing, setFraming] = useState(null);
   if (!src || failed === src) return String(symbol || "?").trim().charAt(0).toUpperCase() || "?";
@@ -64,7 +62,7 @@ export function AssetLogo({ token, address = token?.address, symbol = token?.sym
     else if (transform !== "none") setFraming({ src, transform });
   }
 
-  return <img key={src} className="dex-asset-logo" src={src} alt="" loading="lazy" crossOrigin={version ? "anonymous" : undefined}
+  return <img key={src} className="dex-asset-logo" src={src} alt="" loading="lazy" crossOrigin={published ? "anonymous" : undefined}
     style={framing?.src === src ? { transform: framing.transform } : undefined}
-    onLoad={version ? fitPublishedLogo : undefined} onError={() => setFailed(src)} />;
+    onLoad={published ? fitPublishedLogo : undefined} onError={() => setFailed(src)} />;
 }

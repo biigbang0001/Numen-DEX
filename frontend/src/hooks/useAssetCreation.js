@@ -1,51 +1,64 @@
 import { publishLogo } from "../services/assetLogo";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ethers } from "ethers";
 import { createAssetContract } from "../services/assetFactory";
 import { bindAssetObject, createAssetProperties, getAssetRecord, registerAssetObject } from "../services/assetProtocol";
+import { NUMEN_NETWORK } from "../config/network";
 
 export default function useAssetCreation() {
   const [creating, setCreating] = useState(false);
   const [creationStage, setCreationStage] = useState("");
   const [creationError, setCreationError] = useState("");
   const [creationResult, setCreationResult] = useState(null);
+  const submitting = useRef(false);
 
   const resetCreation = () => { setCreating(false); setCreationStage(""); setCreationError(""); setCreationResult(null); };
 
   const create = async ({ form, account }) => {
-    if (creating) return null;
+    if (submitting.current) return null;
+    submitting.current = true;
     setCreating(true); setCreationError(""); setCreationResult(null);
     const warnings = [];
     try {
       setCreationStage("Creating asset contract and Registry record...");
       const base = await createAssetContract({ form, account });
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const signer = await provider.getSigner();
-      const signerAddress = ethers.getAddress(await signer.getAddress());
-      const admin = ethers.getAddress(base.admin);
       let properties = [];
       let object = null;
       let binding = null;
+      let registryRecord = null;
 
-      if ((form.properties || []).length) {
-        if (signerAddress.toLowerCase() === admin.toLowerCase()) {
-          properties = await createAssetProperties({ signer, assetId: base.assetId, properties: form.properties, onProgress: setCreationStage });
-        } else warnings.push("Custom properties were not written because the connected creator is not the selected asset controller/admin.");
-      }
-
-      if (form.physicalEnabled && form.modelEnabled) {
-        setCreationStage("Registering Numen Object record...");
-        object = await registerAssetObject({ signer, account: signerAddress, admin, form });
-        if (object && form.objectBindingEnabled) {
-          if (signerAddress.toLowerCase() === admin.toLowerCase()) {
-            setCreationStage("Binding Asset ID to Object ID...");
-            binding = await bindAssetObject({ signer, assetId: base.assetId, objectId: object.objectId, linkType: 1 });
-          } else warnings.push("The Object record was created with the selected admin as controller, but direct binding requires that controller to sign. Binding was not submitted.");
+      try {
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        if ((await provider.getNetwork()).chainId !== BigInt(NUMEN_NETWORK.chainId)) {
+          throw new Error("Switch back to Numen Network to view this asset.");
         }
+        const registerObject = form.physicalEnabled && form.modelEnabled;
+        if (form.properties?.length || registerObject) {
+          const signer = await provider.getSigner(base.creator);
+          const isAdmin = base.creator === base.admin;
+          if (form.properties?.length) {
+            if (isAdmin) {
+              properties = await createAssetProperties({ signer, assetId: base.assetId, properties: form.properties, onProgress: setCreationStage });
+            } else warnings.push("The selected asset controller must sign to add custom properties.");
+          }
+
+          if (registerObject) {
+            setCreationStage("Registering Numen Object record...");
+            object = await registerAssetObject({ signer, account: base.creator, admin: base.admin, form });
+            if (object && form.objectBindingEnabled) {
+              if (isAdmin) {
+                setCreationStage("Binding Asset ID to Object ID...");
+                binding = await bindAssetObject({ signer, assetId: base.assetId, objectId: object.objectId, linkType: 1 });
+              } else warnings.push("The selected asset controller must sign to bind the Object record.");
+            }
+          }
+        }
+        setCreationStage("Reading Registry record...");
+        registryRecord = await getAssetRecord({ provider, assetId: base.assetId });
+      } catch (error) {
+        warnings.push("Asset created. Follow-up registry operation failed. " + (error.shortMessage || error.message));
       }
 
-      setCreationStage("Reading Registry record...");
-      const registryRecord = await getAssetRecord({ provider, assetId: base.assetId });
       let logoVersion = null;
       if (form.dexLogo) {
         setCreationStage("Publishing DEX logo. Confirm the message in your wallet.");
@@ -61,7 +74,7 @@ export default function useAssetCreation() {
     } catch (error) {
       const message = error?.shortMessage || error?.reason || error?.message || "Asset creation failed.";
       setCreationError(message); setCreationStage(""); throw error;
-    } finally { setCreating(false); }
+    } finally { submitting.current = false; setCreating(false); }
   };
 
   return { creating, creationStage, creationError, creationResult, create, resetCreation };

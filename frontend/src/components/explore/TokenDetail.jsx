@@ -1,5 +1,8 @@
 import { formatSwapAmount, normalizeSwap, poolToken } from "../../services/swapHistory";
 import { AssetLogo } from "../common/AssetLogo";
+import usePublishedLogo from "../../hooks/usePublishedLogo";
+import TokenImportAction from "../common/TokenImportAction";
+import useTokenImport from "../../hooks/useTokenImport";
 import { PoolFeeRate } from "../common/SwapFees";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -8,7 +11,7 @@ import {
   getPoolSwaps,
 } from "../../services/api";
 import SwapCard from "../swap/SwapCard";
-import { NUMEN_NETWORK } from "../../config/network";
+import { NUMEN_NETWORK, TOKEN_ADDRESSES } from "../../config/network";
 import "./TokenDetail.css";
 
 const PERIODS = [
@@ -192,6 +195,8 @@ export default function TokenDetail({
   const [bottomTab, setBottomTab] = useState("transactions");
 
   const address = tokenAddress(token);
+  const image = usePublishedLogo(address);
+  const walletImport = useTokenImport();
   const symbol = tokenSymbol(token);
   const name = tokenName(token);
 
@@ -503,6 +508,17 @@ export default function TokenDetail({
         </p>
 
         <div className="token-detail-links">
+          {address && address !== TOKEN_ADDRESSES.NUMN && (
+            <TokenImportAction
+              token={{ address, image }}
+              walletImport={walletImport}
+              account={account}
+              isNumenNetwork={isNumenNetwork}
+              connecting={connecting}
+              onConnect={onConnect}
+              onSwitchNetwork={onSwitchNetwork}
+            />
+          )}
           {tokenExplorerUrl && (
             <a href={tokenExplorerUrl} target="_blank" rel="noreferrer">
               Explorer ↗
