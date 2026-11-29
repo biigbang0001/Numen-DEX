@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import { useEffect, useMemo, useState } from "react";
 import {
   getPools,
@@ -487,7 +488,6 @@ export default function TokenDetail({
         <aside className="token-detail-swap">
           <div className="token-detail-swap-heading">
             <strong>Trade {symbol}</strong>
-            <span>0.30% swap fee per pool</span>
           </div>
 
           {primaryPool ? (
@@ -677,7 +677,7 @@ export default function TokenDetail({
                       <td className="numeric">
                         {compactUsd(stat?.volume30dUsd ?? pool?.volume30dUsd)}
                       </td>
-                      <td className="numeric">0.30%</td>
+                      <td className="numeric"><PoolFeeRate /></td>
                     </tr>
                   );
                 })}

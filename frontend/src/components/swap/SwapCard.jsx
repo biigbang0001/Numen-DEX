@@ -1,3 +1,4 @@
+import { SwapFeeNotice } from "../common/SwapFees";
 import "./SwapCard.css";
 import {
   useCallback,
@@ -1446,6 +1447,7 @@ function SwapCard({
             </div>
           )}
 
+          <p className="swap-home-fee-note"><SwapFeeNotice /></p>
           <button
             type="button"
             className={

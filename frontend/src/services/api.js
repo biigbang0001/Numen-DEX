@@ -106,6 +106,15 @@ export async function getHealth() {
   );
 }
 
+export async function getSwapFees(signal) {
+  const { data } = await apiGet("/fees", { signal });
+  const swap = data?.swapFeeBps;
+  const protocol = data?.protocolFeeBps;
+  const swapFeeBps = Number.isFinite(swap) && swap >= 0 && swap <= 10_000 ? swap : null;
+  const protocolFeeBps = swapFeeBps !== null && Number.isFinite(protocol) && protocol >= 0 && protocol <= swapFeeBps ? protocol : null;
+  return { swapFeeBps, protocolFeeBps };
+}
+
 
 // ==========================================
 // TOKENS

@@ -9,6 +9,7 @@ require("./services/env");
 const { startIndexer, ensureToken } = require("./services/indexer");
 const { fetchPoolDetails } = require("./services/poolService");
 const { getQuote } = require("./services/quoteService");
+const { getPoolFees } = require("./services/fees");
 const {
   getPoolSwapStats,
   getAllPoolSwapStats,
@@ -273,6 +274,15 @@ app.get("/api/health", (req, res) => {
     network: "Numen Mainnet",
     chainId: 32026,
   });
+});
+
+app.get("/api/fees", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    return res.json({ success: true, data: await getPoolFees() });
+  } catch (error) {
+    return internalError(res, error, "POOL FEES");
+  }
 });
 
 // ======================================================

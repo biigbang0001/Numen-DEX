@@ -1,3 +1,5 @@
+import { useSwapFees } from "../../hooks/useSwapFees";
+import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolDetail.css";
 import RemoveLiquidityPanel from "../liquidity/RemoveLiquidityPanel";
 
@@ -627,6 +629,7 @@ function PoolDetail({
   onAddLiquidity,
   account,
 }) {
+  const { swapFeeBps } = useSwapFees();
   const pairAddress =
     pool?.pairAddress ||
     pool?.poolAddress;
@@ -784,13 +787,14 @@ function PoolDetail({
       ?.reserveFormatted;
 
   const fees1d =
+    swapFeeBps !== null &&
     stats?.volume1dUsd !==
       null &&
     stats?.volume1dUsd !==
       undefined
       ? Number(
           stats.volume1dUsd
-        ) * 0.003
+        ) * swapFeeBps / 10_000
       : null;
 
   // ========================================
@@ -895,7 +899,7 @@ function PoolDetail({
               </span>
 
               <span className="pool-detail-fee-badge">
-                0.30%
+                <PoolFeeRate />
               </span>
             </div>
 

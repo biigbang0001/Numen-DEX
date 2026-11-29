@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import {
   useEffect,
   useMemo,
@@ -14,6 +15,7 @@ import useCreatePool from "../../hooks/useCreatePool";
 import TokenSelectorModal from "./TokenSelectorModal";
 
 import { DEFAULT_TOKEN } from "../../config/network";
+import { getNumenTransactionExplorerUrl } from "../../utils/numenAddress";
 
 const KNOWN_TOKENS = [DEFAULT_TOKEN];
 
@@ -704,7 +706,7 @@ function CreatePoolPage({
                         </span>
 
                         <strong>
-                          0.30%
+                          <PoolFeeRate />
                         </strong>
                       </div>
                     </div>
@@ -840,7 +842,7 @@ function CreatePoolPage({
                       </h3>
 
                       <span>
-                        Numen DEX v2 · 0.30%
+                        Numen DEX v2 · <PoolFeeRate />
                       </span>
                     </div>
                   </div>
@@ -872,7 +874,7 @@ function CreatePoolPage({
                       </span>
 
                       <strong>
-                        0.30%
+                        <PoolFeeRate />
                       </strong>
                     </div>
 
@@ -1004,8 +1006,11 @@ function CreatePoolPage({
 
                   {isError &&
                     error && (
-                      <div className="create-pool-message error">
+                      <div className="create-pool-message error" role="alert">
                         {error}
+                        {transactionHash && (
+                          <>{" "}<a href={getNumenTransactionExplorerUrl(transactionHash)} target="_blank" rel="noreferrer">View transaction</a></>
+                        )}
                       </div>
                     )}
 

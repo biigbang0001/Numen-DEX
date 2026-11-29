@@ -20,6 +20,15 @@ function getReadableError(error) {
     return "Transaction rejected in wallet.";
   }
 
+  if (error.action === "estimateGas" && error.code === "CALL_EXCEPTION") {
+    return error.reason
+      ? "Pool creation failed in simulation. " + error.reason
+      : "Numen could not simulate creation of this pair. Check the tokens before trying again.";
+  }
+  if (error.receipt && Number(error.receipt.status) === 0) {
+    return error.reason || "Numen reverted the pool creation. Check the transaction for details.";
+  }
+
   const message =
     error?.shortMessage ||
     error?.reason ||
@@ -182,6 +191,7 @@ function useCreatePool() {
               createError
             )
           );
+          setTransactionHash(createError?.receipt?.hash || "");
 
           setStatus("error");
 

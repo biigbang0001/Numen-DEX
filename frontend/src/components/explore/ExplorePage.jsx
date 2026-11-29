@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import { useEffect, useMemo, useState } from "react";
 import {
   getPoolStats,
@@ -878,7 +879,7 @@ export default function ExplorePage({
 
                           <span>
                             <strong>{poolSymbols(pool)}</strong>
-                            <small>v2 · 0.30%</small>
+                            <small>v2 · <PoolFeeRate /></small>
                           </span>
                         </div>
                       </td>

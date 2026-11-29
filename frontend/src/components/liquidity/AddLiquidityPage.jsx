@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import "./AddLiquidityPage.css";
 
 import {
@@ -1807,7 +1808,7 @@ function AddLiquidityPage({
                     </span>
 
                     <strong>
-                      0.30%
+                      <PoolFeeRate />
                     </strong>
                   </div>
 

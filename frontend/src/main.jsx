@@ -1,4 +1,5 @@
 import { loadDeployment } from "./config/deployment";
+import { SwapFeesProvider } from "./components/common/SwapFees";
 import NumenLogo from "./components/common/NumenLogo";
 import React from "react";
 import { createRoot } from "react-dom/client";
@@ -104,7 +105,7 @@ async function startApp() {
       rootElement
     ).render(
       <React.StrictMode>
-        <App />
+        <SwapFeesProvider><App /></SwapFeesProvider>
       </React.StrictMode>
     );
   } catch (error) {

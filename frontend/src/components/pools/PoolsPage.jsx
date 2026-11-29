@@ -1,3 +1,5 @@
+import { useSwapFees } from "../../hooks/useSwapFees";
+import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolsPage.css";
 
 import {
@@ -252,6 +254,7 @@ function PoolsPage({
   onCreatePool,
   onCreateToken,
 }) {
+  const { swapFeeBps } = useSwapFees();
   // ========================================
   // POOLS
   // ========================================
@@ -479,6 +482,7 @@ function PoolsPage({
         }
 
         if (
+          swapFeeBps !== null &&
           pool.volume1dUsd !==
             null &&
           pool.volume1dUsd !==
@@ -487,9 +491,7 @@ function PoolsPage({
             volume1d
           )
         ) {
-          totalFees +=
-            volume1d *
-            0.003;
+          totalFees += volume1d * swapFeeBps / 10_000;
 
           hasFees =
             true;
@@ -510,9 +512,7 @@ function PoolsPage({
         totalRewards:
           null,
       };
-    }, [
-      pools,
-    ]);
+    }, [pools, swapFeeBps]);
 
   // ========================================
   // POSITION -> POOL DETAIL
@@ -927,7 +927,7 @@ function PoolsPage({
                           </span>
 
                           <span>
-                            0.30%
+                            <PoolFeeRate />
                           </span>
 
                           <span>

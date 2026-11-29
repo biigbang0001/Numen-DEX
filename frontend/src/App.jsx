@@ -990,11 +990,6 @@ function App() {
             }
           />
 
-            {!chartOpen && (
-              <p className="swap-home-fee-note">
-                Swaps cost <strong>0.30% per pool</strong> plus network gas.
-              </p>
-            )}
           </div>
         </div>
       );

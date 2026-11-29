@@ -1,3 +1,4 @@
+import { SwapFeeNotice } from "../common/SwapFees";
 import "./LegalPage.css";
 
 function TermsPage({
@@ -120,9 +121,8 @@ function TermsPage({
         <section>
           <h2>6. Fees</h2>
           <p>
-            Each pool charges 0.30% on swaps. When protocol fees are enabled,
-            about one sixth of the growth from swap fees accrues to the
-            protocol in liquidity pool shares. Network gas applies separately.
+            <SwapFeeNotice /> When enabled, the protocol receives its share in
+            liquidity pool tokens when liquidity is added or removed.
             Individual tokens and third-party services may charge their own fees.
           </p>
         </section>

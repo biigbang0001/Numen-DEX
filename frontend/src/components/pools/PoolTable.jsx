@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolTable.css";
 
 // ==========================================
@@ -255,7 +256,7 @@ function PoolTable({
                           </div>
 
                           <div className="pool-table-pool-fee">
-                            v2 · 0.30%
+                            v2 · <PoolFeeRate />
                           </div>
                         </div>
                       </div>

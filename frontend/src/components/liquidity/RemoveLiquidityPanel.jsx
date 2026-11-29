@@ -1,3 +1,4 @@
+import { PoolFeeRate } from "../common/SwapFees";
 import {
   useCallback,
   useEffect,
@@ -505,7 +506,7 @@ function RemoveLiquidityPanel({
           </div>
 
           <span className="remove-liquidity-version">
-            v2 · 0.30%
+            v2 · <PoolFeeRate />
           </span>
         </div>
 

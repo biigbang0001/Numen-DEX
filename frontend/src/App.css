@@ -80,7 +80,7 @@
 
 .swap-home-fee-note {
   max-width: 520px;
-  margin: 20px auto 0;
+  margin: 8px auto;
   padding: 0 16px;
   color: var(--text-secondary);
   font-size: 14px;
@@ -90,13 +90,12 @@
 }
 
 .swap-home-fee-note strong {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 
 @media (max-width: 680px) {
   .swap-home-fee-note {
-    margin-top: 16px;
     font-size: 13px;
   }
 }

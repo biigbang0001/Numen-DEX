@@ -8,6 +8,7 @@ import {
 } from "ethers";
 
 import { CONTRACT_ADDRESSES, NUMEN_NETWORK } from "../config/network";
+import sendPoolCreation from "./sendPoolCreation";
 
 const NUMEN_CHAIN_ID = NUMEN_NETWORK.chainId;
 const NUMEN_RPC_URL = NUMEN_NETWORK.rpcUrls[0];
@@ -19,15 +20,6 @@ const FACTORY_ABI = [
   "function allPairsLength() external view returns (uint256)",
   "event PairCreated(address indexed token0, address indexed token1, address pair, uint256)",
 ];
-
-/*
- * Numen RPC can significantly overestimate
- * EVM contract gas.
- *
- * Use a manual cap for Factory.createPair().
- */
-const CREATE_PAIR_GAS_LIMIT =
-  2_500_000n;
 
 /*
  * Static public provider.
@@ -228,156 +220,46 @@ export async function createPool({
       tokenB
     );
 
-  /*
-   * Check before opening MetaMask.
-   */
-  const existingPair =
-    await getExistingPair({
-      tokenA:
-        validated.tokenA,
-
-      tokenB:
-        validated.tokenB,
-    });
-
-  if (existingPair) {
-    return {
-      success: false,
-      alreadyExists: true,
-
-      pairAddress:
-        existingPair,
-
-      tokenA:
-        validated.tokenA,
-
-      tokenB:
-        validated.tokenB,
-
-      transactionHash:
-        null,
-
-      account:
-        null,
-
-      receipt:
-        null,
-    };
-  }
-
-  const {
-    signer,
+  const args = [validated.tokenA, validated.tokenB];
+  const existing = (address, account = null) => ({
+    success: false,
+    alreadyExists: true,
+    pairAddress: getAddress(address),
+    ...validated,
+    transactionHash: null,
     account,
-  } =
-    await getWalletContext();
+    receipt: null,
+  });
 
-  const factory =
-    new Contract(
-      FACTORY_ADDRESS,
-      FACTORY_ABI,
-      signer
-    );
+  const existingPair = await getExistingPair(validated);
+  if (existingPair) return existing(existingPair);
 
-  /*
-   * Check once more immediately before
-   * sending the transaction.
-   *
-   * This also protects against another
-   * wallet creating the same pair between
-   * our first check and the transaction.
-   */
-  const pairBeforeTransaction =
-    await factory.getPair(
-      validated.tokenA,
-      validated.tokenB
-    );
+  const { signer, account, provider } = await getWalletContext();
+  const factory = new Contract(FACTORY_ADDRESS, FACTORY_ABI, signer);
+  const before = await factory.getPair(...args);
+  if (before !== ZeroAddress) return existing(before, account);
 
-  if (
-    pairBeforeTransaction &&
-    pairBeforeTransaction !==
-      ZeroAddress
-  ) {
-    return {
-      success: false,
-      alreadyExists: true,
-
-      pairAddress:
-        getAddress(
-          pairBeforeTransaction
-        ),
-
-      tokenA:
-        validated.tokenA,
-
-      tokenB:
-        validated.tokenB,
-
-      transactionHash:
-        null,
-
-      account,
-
-      receipt:
-        null,
-    };
+  let transaction;
+  let receipt;
+  try {
+    transaction = await sendPoolCreation(factory, args, account, provider);
+    receipt = await transaction.wait();
+  } catch (error) {
+    // Another wallet may create the pair during estimation or before this transaction is included.
+    if (error?.code === "CALL_EXCEPTION") {
+      const blockTag = error.receipt?.blockNumber ?? "latest";
+      const pair = await factory.getPair(...args, { blockTag }).catch(() => null);
+      if (pair && pair !== ZeroAddress) return existing(pair, account);
+    }
+    throw error;
   }
 
-  /*
-   * Do not use estimateGas here.
-   *
-   * Numen RPC currently returns very large
-   * estimates for some EVM contract calls.
-   */
-  const transaction =
-    await factory.createPair(
-      validated.tokenA,
-      validated.tokenB,
-      {
-        gasLimit:
-          CREATE_PAIR_GAS_LIMIT,
-      }
-    );
-
-  const receipt =
-    await transaction.wait();
-
-  if (!receipt) {
-    throw new Error(
-      "The pool creation transaction was not confirmed."
-    );
+  if (!receipt || Number(receipt.status) !== 1) {
+    throw new Error("Numen did not confirm the creation of this pool.");
   }
-
-  if (
-    receipt.status !==
-      undefined &&
-    Number(
-      receipt.status
-    ) !== 1
-  ) {
-    throw new Error(
-      "The pool creation transaction failed."
-    );
-  }
-
-  /*
-   * Do not rely only on PairCreated event
-   * parsing. Factory.getPair() is the
-   * canonical final check.
-   */
-  const createdPair =
-    await factory.getPair(
-      validated.tokenA,
-      validated.tokenB
-    );
-
-  if (
-    !createdPair ||
-    createdPair ===
-      ZeroAddress
-  ) {
-    throw new Error(
-      "The transaction was confirmed, but the new pool address could not be found."
-    );
+  const createdPair = await factory.getPair(...args, { blockTag: receipt.blockNumber });
+  if (createdPair === ZeroAddress) {
+    throw new Error("The factory did not record the pair in the confirmed block.");
   }
 
   return {
@@ -413,7 +295,6 @@ export async function createPool({
 export {
   FACTORY_ADDRESS,
   FACTORY_ABI,
-  CREATE_PAIR_GAS_LIMIT,
   NUMEN_CHAIN_ID,
   NUMEN_RPC_URL,
 };
