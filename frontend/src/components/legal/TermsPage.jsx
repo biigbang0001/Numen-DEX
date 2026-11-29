@@ -1,4 +1,5 @@
 import { SwapFeeNotice } from "../common/SwapFees";
+import LINKS from "../../config/links";
 import "./LegalPage.css";
 
 function TermsPage({
@@ -213,7 +214,7 @@ function TermsPage({
         <section>
           <h2>14. Contact</h2>
           <p>
-            Contact the <a href="https://github.com/biigbang0001" target="_blank" rel="noreferrer">Numen DEX operator</a>.
+            Contact the <a href={LINKS.operatorContact}>Numen DEX operator</a>.
           </p>
         </section>
       </article>

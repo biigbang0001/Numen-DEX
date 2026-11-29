@@ -1,3 +1,4 @@
+import LINKS from "../../config/links";
 import "./LegalPage.css";
 
 function PrivacyPage({
@@ -162,7 +163,7 @@ function PrivacyPage({
         <section>
           <h2>10. Contact</h2>
           <p>
-            Contact the <a href="https://github.com/biigbang0001" target="_blank" rel="noreferrer">Numen DEX operator</a>.
+            Contact the <a href={LINKS.operatorContact}>Numen DEX operator</a>.
           </p>
         </section>
       </article>

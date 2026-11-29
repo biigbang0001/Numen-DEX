@@ -13,6 +13,7 @@ export const LINKS = {
   discord: "https://discord.gg/ajPKdvrvJK",
   telegram: "https://t.me/numen_network",
   contact: "mailto:contact@numen-network.org",
+  operatorContact: "mailto:help@biigbangapp.dev",
 
   documentation: "https://numen-network.org/build",
   community: "https://discord.gg/ajPKdvrvJK",
