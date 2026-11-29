@@ -1,6 +1,6 @@
 # Numen DEX
 
-Independent exchange and Asset Studio on Numen mainnet for [numen-dex.biigbangapp.dev](https://numen-dex.biigbangapp.dev). The upstream MIT license is included.
+Independent exchange and Asset Studio on Numen mainnet for [numen-dex.nitopool.online](https://numen-dex.nitopool.online). The upstream MIT license is included.
 
 ## Contracts and signing
 

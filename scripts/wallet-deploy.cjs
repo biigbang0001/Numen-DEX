@@ -182,7 +182,7 @@ async function serve() {
         }
       }
       if (activationError) return { completed: recipes.length, activationError: true, message: "Publishing the deployment needs a retry. " + activationError };
-      return { completed: recipes.length, done: true, message: "Numen DEX and Asset Studio are active on numen-dex.biigbangapp.dev." };
+      return { completed: recipes.length, done: true, message: "Numen DEX and Asset Studio are active on numen-dex.nitopool.online." };
     }
     return { completed: recipes.length, done: true, message: "All contracts are finalized. The verified deployment manifest is ready." };
   }
