@@ -112,11 +112,14 @@ a {
    LOGO
    ========================================================= */
 
+.dex-brand-logo,
 .numen-logo-image {
   display: block;
   flex-shrink: 0;
-
   object-fit: contain;
+}
+
+.numen-logo-image {
   border-radius: 50%;
 }
 

@@ -1,6 +1,6 @@
 import { loadDeployment } from "./config/deployment";
 import { SwapFeesProvider } from "./components/common/SwapFees";
-import NumenLogo from "./components/common/NumenLogo";
+import DexLogo from "./components/common/DexLogo";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
@@ -80,7 +80,7 @@ async function startApp() {
     if (!deployment) {
       createRoot(rootElement).render(
         <main className="deployment-status">
-          <NumenLogo size={88} alt="" />
+          <DexLogo size={88} />
           <h1>Numen DEX</h1>
           <p>The exchange and token studio will open once their contracts are deployed on Numen.</p>
         </main>

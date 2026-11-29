@@ -1,8 +1,5 @@
 import { AssetLogoEditor } from "./AssetLogoEditor";
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useState } from "react";
 
 import "./AssetStudioPage.css";
 
@@ -13,10 +10,17 @@ import AssetFeaturesStep from "./AssetFeaturesStep";
 import AssetPhysicalStep from "./AssetPhysicalStep";
 import AssetPermissionsStep from "./AssetPermissionsStep";
 import AssetReviewStep from "./AssetReviewStep";
+import SimpleTokenStep from "./SimpleTokenStep";
+import { simpleTokenForm, validateSimpleToken } from "../../services/simpleToken";
 import useAssetCreation from "../../hooks/useAssetCreation";
 import { NUMEN_NETWORK } from "../../config/network";
 
-const STEPS = [
+const SIMPLE_STEPS = [
+  { id: 1, title: "Create a token", description: "Your wallet receives the entire fixed supply at creation." },
+  { id: 2, title: "Review token", description: "Your wallet shows the network fee in NUMN before you sign." },
+];
+
+const ADVANCED_STEPS = [
   {
     id: 1,
     title: "Asset Type",
@@ -140,6 +144,7 @@ function AssetStudioPage({
     resetCreation,
   } = useAssetCreation();
   const [logoEditorOpen, setLogoEditorOpen] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
 
   const [
     step,
@@ -147,7 +152,7 @@ function AssetStudioPage({
   ] = useState(1);
 
   const [
-    form,
+    draft,
     setForm,
   ] = useState(() =>
     createInitialForm(
@@ -160,15 +165,16 @@ function AssetStudioPage({
     setValidationError,
   ] = useState("");
 
-  const currentStep =
-    useMemo(
-      () =>
-        STEPS.find(
-          (item) =>
-            item.id === step
-        ) || STEPS[0],
-      [step]
-    );
+  const steps = advanced ? ADVANCED_STEPS : SIMPLE_STEPS;
+  const currentStep = steps[step - 1];
+  const form = advanced ? draft : simpleTokenForm(draft, creationResult?.creator || account);
+
+  function changeMode() {
+    resetCreation();
+    setValidationError("");
+    setStep(1);
+    setAdvanced(!advanced);
+  }
 
   const updateForm = (
     field,
@@ -222,12 +228,6 @@ function AssetStudioPage({
           "fungible"
             ? current.supplyModel ||
               "fixed"
-            : "",
-
-        initialSupply:
-          value ===
-          "fungible"
-            ? current.initialSupply
             : "",
 
         decimals:
@@ -621,6 +621,7 @@ function AssetStudioPage({
   };
 
   const validateCurrentStep = () => {
+    if (!advanced) return validateSimpleToken(form);
     if (step === 1) {
       return validateStepOne();
     }
@@ -668,12 +669,13 @@ function AssetStudioPage({
       (current) =>
         Math.min(
           current + 1,
-          STEPS.length
+          steps.length
         )
     );
   };
 
   const handlePrevious = () => {
+    if (creationError) resetCreation();
     setValidationError(
       ""
     );
@@ -696,6 +698,7 @@ function AssetStudioPage({
       return;
     }
 
+    if (creationError) resetCreation();
     setValidationError(
       ""
     );
@@ -720,14 +723,14 @@ function AssetStudioPage({
       return;
     }
 
-    const validations = [
+    const validations = advanced ? [
       validateStepOne,
       validateStepTwo,
       validateStepThree,
       validateStepFour,
       validateStepFive,
       validateStepSix,
-    ];
+    ] : [() => validateSimpleToken(form)];
 
     for (let index = 0; index < validations.length; index += 1) {
       const error = validations[index]();
@@ -748,6 +751,9 @@ function AssetStudioPage({
   };
 
   const renderCurrentStep = () => {
+    if (!advanced) {
+      return <SimpleTokenStep draft={draft} form={form} review={step === 2} onChange={updateForm} />;
+    }
     if (step === 1) {
       return (
         <AssetTypeStep
@@ -885,7 +891,7 @@ function AssetStudioPage({
   };
 
   return (
-    <section className="asset-studio-page">
+    <section className={`asset-studio-page${!advanced && !logoEditorOpen ? " asset-studio-simple" : ""}`}>
       <div className="asset-studio-page-inner">
         <div className="asset-studio-breadcrumb">
           <button
@@ -946,8 +952,8 @@ function AssetStudioPage({
           <AssetLogoEditor initialAddress={creationResult?.assetAddress} initialLogo={creationResult ? form.dexLogo : null}
             account={account} isNumenNetwork={isNumenNetwork} onConnect={onConnect} onSwitchNetwork={onSwitchNetwork} onClose={() => setLogoEditorOpen(false)} />
         ) : <div className="asset-studio-workspace">
-          <aside className="asset-studio-steps">
-            {STEPS.map(
+          <aside className={`asset-studio-steps${advanced ? "" : " asset-studio-steps-simple"}`}>
+            {steps.map(
               (
                 item,
                 index
@@ -968,6 +974,8 @@ function AssetStudioPage({
                   >
                     <button
                       type="button"
+                        aria-current={isActive ? "step" : undefined}
+                        disabled={!isComplete || creating || Boolean(creationResult)}
                       className={`asset-studio-step ${
                         isActive
                           ? "active"
@@ -1006,7 +1014,7 @@ function AssetStudioPage({
                     </button>
 
                     {index <
-                      STEPS.length -
+                      steps.length -
                         1 && (
                       <div className="asset-studio-step-line" />
                     )}
@@ -1022,7 +1030,7 @@ function AssetStudioPage({
                 <span className="asset-studio-step-label">
                   Step {step} of{" "}
                   {
-                    STEPS.length
+                    steps.length
                   }
                 </span>
 
@@ -1038,12 +1046,17 @@ function AssetStudioPage({
                   }
                 </p>
               </div>
+              {!creating && !creationResult && (
+                <button type="button" className="asset-studio-reset-button asset-studio-mode-switch" onClick={changeMode}>
+                  {advanced ? "Simple token" : "NFTs & advanced options"}
+                </button>
+              )}
             </div>
 
             {renderCurrentStep()}
 
             {validationError && (
-              <div className="asset-studio-message error">
+              <div className="asset-studio-message error" role="alert">
                 {
                   validationError
                 }
@@ -1110,13 +1123,14 @@ function AssetStudioPage({
                   onClick={
                     handlePrevious
                   }
+                  disabled={creating || Boolean(creationResult)}
                 >
                   Back
                 </button>
               )}
 
               {step <
-                STEPS.length && (
+                steps.length && (
                 <button
                   type="button"
                   className="asset-studio-primary-button"
@@ -1124,16 +1138,15 @@ function AssetStudioPage({
                     handleContinue
                   }
                   disabled={
-                    step === 1 &&
+                    advanced && step === 1 &&
                     !form.assetClass
                   }
                 >
-                  Continue
+                  {advanced ? "Continue" : "Review token"}
                 </button>
               )}
 
-              {step ===
-                STEPS.length && (
+              {step === steps.length && (!advanced && (!account || !isNumenNetwork) ? renderWalletStatus() : (
                 <button
                   type="button"
                   className="asset-studio-primary-button"
@@ -1147,9 +1160,9 @@ function AssetStudioPage({
                         : "Create this asset on Numen Network."
                   }
                 >
-                  {creating ? "Creating..." : "Create Asset"}
+                  {creating ? "Creating..." : advanced ? "Create Asset" : "Create token"}
                 </button>
-              )}
+              ))}
             </div>
           </div>
         </div>}

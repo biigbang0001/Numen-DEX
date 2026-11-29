@@ -5,8 +5,10 @@ import {
 } from "ethers";
 
 import {
+  CONTRACT_ADDRESSES,
   NUMEN_NETWORK,
 } from "../config/network";
+import { readPendingProtocolFees } from "./pendingProtocolFees";
 
 const PAIR_ABI = [
   "function balanceOf(address owner) view returns (uint256)",
@@ -34,6 +36,10 @@ const provider =
       staticNetwork: true,
     }
   );
+
+export function getPendingProtocolFees(pool) {
+  return readPendingProtocolFees(provider, CONTRACT_ADDRESSES.FACTORY, pool);
+}
 
 function normalizeAddress(
   address

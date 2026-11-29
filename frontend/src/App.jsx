@@ -386,76 +386,14 @@ function App() {
    * CREATE TOKEN / ASSET STUDIO
    * ========================================
    */
-  const handleCreateToken =
-    () => {
-      setSelectedPool(
-        null
-      );
-
-      setLiquidityOpen(
-        false
-      );
-
-      setLiquidityPool(
-        null
-      );
-
-      setCreatePoolOpen(
-        false
-      );
-
-      setChartOpen(
-        false
-      );
-
-      setSwapPool(
-        null
-      );
-
-      setActiveMenu(
-        "assets"
-      );
-
-      scrollTop();
-    };
+  const handleCreateToken = () => handleNavigate("assets");
 
   /*
    * ========================================
    * ASSET STUDIO -> POOLS
    * ========================================
    */
-  const handleBackFromAssetStudio =
-    () => {
-      setSelectedPool(
-        null
-      );
-
-      setLiquidityOpen(
-        false
-      );
-
-      setLiquidityPool(
-        null
-      );
-
-      setCreatePoolOpen(
-        false
-      );
-
-      setChartOpen(
-        false
-      );
-
-      setSwapPool(
-        null
-      );
-
-      setActiveMenu(
-        "pools"
-      );
-
-      scrollTop();
-    };
+  const handleBackFromAssetStudio = () => handleNavigate("pools");
 
   /*
    * ========================================

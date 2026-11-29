@@ -239,10 +239,29 @@
 
 .asset-studio-card-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 22px;
+}
+
+.asset-studio-optional-logo {
+  margin-top: 22px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.asset-studio-optional-logo summary {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.asset-studio-optional-logo summary:focus-visible,
+.asset-studio-mode-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .asset-studio-step-label {
@@ -1014,6 +1033,15 @@
   overflow-wrap: anywhere;
 }
 
+.simple-token-review span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.simple-token-review strong {
+  font-size: 14px;
+}
+
 .asset-studio-review-properties {
   display: flex;
   flex-direction: column;
@@ -1236,6 +1264,15 @@
     display: none;
   }
 
+  .asset-studio-steps-simple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .asset-studio-steps-simple .asset-studio-step {
+    flex-direction: row;
+    align-items: center;
+  }
+
   .asset-studio-step {
     flex-direction: column;
     gap: 7px;
@@ -1252,12 +1289,34 @@
    ======================================== */
 
 @media (max-width: 680px) {
+  .asset-studio-simple .asset-studio-breadcrumb,
+  .asset-studio-steps-simple {
+    display: none;
+  }
+
+  .asset-studio-simple .asset-studio-topbar {
+    margin-bottom: 16px;
+  }
+
   .asset-studio-page {
     padding: 20px 14px 60px;
   }
 
   .asset-studio-topbar {
     align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .asset-studio-topbar-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .asset-studio-topbar-actions .asset-studio-primary-button {
+    min-width: 0;
+    width: auto;
+    min-height: 36px;
   }
 
   .asset-studio-title-button strong {

@@ -3,6 +3,8 @@ import { useSwapFees } from "../../hooks/useSwapFees";
 import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolDetail.css";
 import RemoveLiquidityPanel from "../liquidity/RemoveLiquidityPanel";
+import PendingProtocolFees from "./PendingProtocolFees";
+import project from "../../../../config/project.json";
 
 import {
   useCallback,
@@ -621,6 +623,7 @@ function PoolDetail({
   onSwap,
   onAddLiquidity,
   account,
+  isNumenNetwork,
 }) {
   const { swapFeeBps } = useSwapFees();
   const pairAddress =
@@ -1311,6 +1314,10 @@ function PoolDetail({
                 )}
               </strong>
             </div>
+            {isNumenNetwork && account?.toLowerCase() === project.operator.toLowerCase() && (
+              <PendingProtocolFees key={pairAddress} pairAddress={pairAddress}
+                token0={token0.address} token1={token1.address} account={account} />
+            )}
           </section>
 
           {/* LINKS */}

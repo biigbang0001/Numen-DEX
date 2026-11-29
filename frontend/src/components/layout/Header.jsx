@@ -6,7 +6,7 @@ import {
 
 import "./Header.css";
 
-import NumenLogo from "../common/NumenLogo";
+import DexLogo from "../common/DexLogo";
 
 import { getNumenAccountExplorerUrl } from "../../utils/numenAddress";
 import useNumenAddress from "../../hooks/useNumenAddress";
@@ -242,7 +242,7 @@ function Header({
           }
         >
           <span className="brand-logo-shell">
-            <NumenLogo size={38} />
+            <DexLogo size={38} />
           </span>
 
           <div className="brand-copy">

@@ -387,6 +387,17 @@
   margin-top: 0;
 }
 
+.pool-protocol-fees {
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+}
+
+.pool-protocol-fees .pool-detail-stat-large {
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
 .pool-detail-stat-label {
   display: block;
   margin-bottom: 7px;

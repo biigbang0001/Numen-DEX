@@ -1,11 +1,11 @@
 function NumenLogo({
   size = 32,
   className = "",
-  alt = "Numen DEX",
+  alt = "NUMN",
 }) {
   return (
     <img
-      src="/images/numendex-logo.png"
+      src="/tokens/numn.png"
       alt={alt}
       className={`numen-logo-image ${className}`.trim()}
       width={size}

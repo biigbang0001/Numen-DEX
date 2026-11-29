@@ -1,5 +1,5 @@
 import "./Footer.css";
-import NumenLogo from "../common/NumenLogo";
+import DexLogo from "../common/DexLogo";
 import LINKS from "../../config/links";
 
 function Footer({
@@ -29,7 +29,7 @@ function Footer({
               aria-label="Go to Numen DEX Swap"
             >
               <span className="footer-logo-shell">
-                <NumenLogo size={44} />
+                <DexLogo size={44} />
               </span>
 
               <span className="footer-brand-copy">
@@ -39,9 +39,7 @@ function Footer({
                 </span>
 
                 <span className="footer-brand-description">
-                  Decentralized liquidity and asset
-                  infrastructure built natively for the
-                  Numen ecosystem.
+                  Nitopool independently operates this exchange on Numen Network.
                 </span>
               </span>
             </button>
@@ -72,11 +70,10 @@ function Footer({
               <span />
 
               <div>
-                <h3>Numen Network</h3>
+                <h3>Official Numen Network links</h3>
 
                 <p>
-                  Explore Numen Network products,
-                  tools and official community channels.
+                  These tools and community channels belong to the Numen Network project.
                 </p>
               </div>
             </div>
@@ -175,13 +172,13 @@ function Footer({
 
               <a
                 href={LINKS.contact}
-                aria-label="Contact Numen"
+                aria-label="Contact Numen Network"
               >
                 <span className="social-symbol">
                   @
                 </span>
 
-                <span>Contact</span>
+                <span>Network contact</span>
               </a>
             </div>
           </section>
@@ -211,6 +208,8 @@ function Footer({
           </div>
 
           <div className="footer-legal">
+            <a href={LINKS.operatorContact}>DEX support</a>
+
             <button
               type="button"
               onClick={() =>

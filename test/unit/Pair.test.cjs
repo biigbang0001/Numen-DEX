@@ -962,15 +962,25 @@ describe("NumenDEXPair", function () {
 
   describe("Protocol fee", function () {
     it("mints the protocol share to the operator after a swap and a liquidity event with the launch settings", async function () {
+      const { readPendingProtocolFees } = await import("../../frontend/src/services/pendingProtocolFees.js");
       const recipient = await factory.PROTOCOL_FEE_RECIPIENT();
+      const pool = { pairAddress: await pair.getAddress(), token0: await token0.getAddress(), token1: await token1.getAddress() };
+      const pending = () => readPendingProtocolFees(ethers.provider, factory.target, pool);
+      expect((await pending()).liquidity).to.equal(0n);
       await addLiquidity();
       const amount = ethers.parseEther("100");
       const output = amount * 997n * LIQUIDITY_AMOUNT / (LIQUIDITY_AMOUNT * 1000n + amount * 997n);
       await token0.transfer(await pair.getAddress(), amount);
       await pair.swap(0n, output, user.address, "0x");
       expect(await pair.balanceOf(recipient)).to.equal(0n);
+      const estimate = await pending();
+      expect(estimate.recipient).to.equal(recipient);
+      expect(estimate.liquidity).to.be.greaterThan(0n);
       await addLiquidity();
-      expect(await pair.balanceOf(recipient)).to.be.greaterThan(0n);
+      expect(await pair.balanceOf(recipient)).to.equal(estimate.liquidity);
+      expect((await pending()).liquidity).to.equal(0n);
+      await factory.setFeeTo(ethers.ZeroAddress);
+      expect((await pending()).recipient).to.equal(ethers.ZeroAddress);
     });
 
     it(

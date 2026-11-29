@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import NumenLogo from "../common/NumenLogo";
+import DexLogo from "../common/DexLogo";
 
 import TokenSelector from "./TokenSelector";
 import SwapSettings from "./SwapSettings";
@@ -1457,9 +1458,7 @@ function SwapCard({
         )}
 
         <div className="protocol-note">
-          <NumenLogo
-            size={20}
-          />
+          <DexLogo size={20} />
 
           <span>
             Swaps are executed on

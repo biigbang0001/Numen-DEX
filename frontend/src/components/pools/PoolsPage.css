@@ -152,22 +152,6 @@
   letter-spacing: -0.7px;
 }
 
-.pools-collect-button {
-  height: 33px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  color: var(--text-secondary);
-  background: var(--border);
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.pools-collect-button:disabled {
-  cursor: default;
-}
-
 /* ==========================================
    POSITIONS
    ========================================== */

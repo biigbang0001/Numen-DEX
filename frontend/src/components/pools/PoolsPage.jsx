@@ -651,14 +651,6 @@ function PoolsPage({
             <span>
               Total fees
             </span>
-
-            <button
-              type="button"
-              className="pools-collect-button"
-              disabled
-            >
-              Collect
-            </button>
           </div>
 
           <div className="pools-summary-value">
@@ -673,14 +665,6 @@ function PoolsPage({
             <span>
               Total rewards
             </span>
-
-            <button
-              type="button"
-              className="pools-collect-button"
-              disabled
-            >
-              Collect
-            </button>
           </div>
 
           <div className="pools-summary-value">
