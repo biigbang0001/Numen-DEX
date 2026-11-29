@@ -1,13 +1,29 @@
 # Numen DEX
 
-Nitopool operates this independent exchange and Asset Studio on [Numen mainnet](https://numen-dex.nitopool.online). The [contract directory](https://numen-dex.nitopool.online/contracts) lists deployment addresses and Sourcify verification results. The [credits and licenses](https://numen-dex.nitopool.online/credits) identify the original NumenDEX project and include its MIT License.
+Nitopool runs this community exchange on Numen Mainnet. Connect MetaMask to Numen (chain ID `32026`) to swap tokens, create a pool, add or remove liquidity, or create tokens and NFTs in Asset Studio. You review and sign each transaction in your own wallet. [Open Numen DEX](https://numen-dex.nitopool.online/).
 
-## Contracts and signing
+## Swap fees
 
-Swaps charge 0.30% per pool. When protocol fees are enabled, the pool allocates the protocol share on the next liquidity mint or burn. Users sign their own transactions on Numen.
+Each pool charges 0.30% on the amount swapped. When protocol fees are enabled, the protocol share is included in that rate and amounts to approximately 0.05% of the volume traded. The pool mints that share as liquidity tokens the next time someone adds or removes liquidity. Network gas is charged separately.
 
-Install with `npm ci`, `npm --prefix frontend ci` and `npm --prefix backend ci`. Run `npm test` for local contract tests, `npx hardhat deploy --network hardhat` to rehearse all twelve deployments and `npm --prefix frontend run build` to build the site.
+## Contracts and source
 
-## Serving the exchange
+The public contract directory lists the addresses used by this exchange and their Sourcify verification results. [View contracts](https://numen-dex.nitopool.online/contracts).
 
-The frontend loads `/deployment.json` at startup. The API reads the same document through `DEPLOYMENT_FILE`. An empty contract map serves the prelaunch state. For local development, put the verified manifest in `frontend/public/deployment.json`, configure the root `.env` using `.env.example`, and run `npm --prefix backend start` and `npm --prefix frontend run dev`.
+This community project builds on Numen Network’s original NumenDEX. [Upstream project](https://github.com/numen-network/numendex) · [Credits](https://numen-dex.nitopool.online/credits) · [MIT license](LICENSE).
+
+## Local development
+
+From the repository root, install dependencies, run the contract tests and build the frontend.
+
+```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix backend ci
+npm test
+npm --prefix frontend run build
+```
+
+## Support
+
+For bug reports and suggestions, contact Nitopool at [help@biigbangapp.dev](mailto:help@biigbangapp.dev).
