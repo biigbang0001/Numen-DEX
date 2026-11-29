@@ -1,3 +1,5 @@
+import { loadDeployment } from "./config/deployment";
+import NumenLogo from "./components/common/NumenLogo";
 import React from "react";
 import { createRoot } from "react-dom/client";
 
@@ -73,6 +75,17 @@ window.addEventListener(
 
 async function startApp() {
   try {
+    const deployment = await loadDeployment();
+    if (!deployment) {
+      createRoot(rootElement).render(
+        <main className="deployment-status">
+          <NumenLogo size={88} alt="" />
+          <h1>Numen DEX</h1>
+          <p>The exchange and token studio will open once their contracts are deployed on Numen.</p>
+        </main>
+      );
+      return;
+    }
     const appModule =
       await import(
         "./App.jsx"

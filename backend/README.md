@@ -2,10 +2,10 @@
 
 ## Environment
 Use exactly one environment file at the project root: `.env`.
-Copy `.env.example` to `.env` and fill in `MONGO_URI`. Do not create `backend/.env` or `frontend/.env`.
+Copy `.env.example` to `.env` and fill in `MONGO_URI`. The API reads the verified project manifest from `DEPLOYMENT_FILE` or `frontend/public/deployment.json`. A pending manifest serves prelaunch health until the API is restarted with the signed deployment. Do not create `backend/.env` or `frontend/.env`.
 
 ## Indexer
-The v2 indexer uses state key `lastProcessedBlock:v2-genesis`. On its first run it scans Numen from block 0 to the current block in batches, discovers ERC-20 contracts from Transfer events, discovers NumenDEX pools from Factory PairCreated events, indexes Swap events from known pairs, reconciles pools against Factory `allPairs`, saves progress after every successful batch, then continues polling new blocks.
+The v2 indexer uses state key `lastProcessedBlock:<factory address>`. On its first run it scans Numen from block 0 to the current block in batches, discovers ERC-20 contracts from Transfer events, discovers NumenDEX pools from Factory PairCreated events, indexes Swap events from known pairs, reconciles pools against Factory `allPairs`, saves progress after every successful batch, then continues polling new blocks.
 
 `INDEXER_BATCH_SIZE` defaults to 500 and can be reduced if the RPC rejects large log ranges.
 

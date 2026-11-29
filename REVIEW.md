@@ -21,7 +21,7 @@
 - NUMN/USD is fetched server-side from CoinGecko and cached; if unavailable, USD values remain null instead of being invented.
 - Token price, FDV and volume fields are added to `/api/tokens` and `/api/token/:address`.
 - Pool TVL, 1D/30D volume, volume/TVL and fee APR are populated when a trusted NUMN/USD price is available.
-- LP APR uses the current protocol economics: 0.30% swap fee and no protocol fee (`volume * 0.003 * 365 / TVL`).
+- LP APR uses the current protocol economics: 0.30% swap fee and optional protocol LP minting (LP fee rate of 0.30% when disabled and approximately 0.25% when enabled).
 - Added `/api/token/:address/history?period=1h|1d|1w|1m|1y|all` from indexed swap executions. Token detail uses it for the chart.
 - When USD pricing is unavailable, the API keeps values null rather than fabricating values.
 

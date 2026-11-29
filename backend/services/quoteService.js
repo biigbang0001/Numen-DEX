@@ -5,32 +5,10 @@ const { provider } = require("./rpc.js");
 // NUMENDEX CONTRACT ADDRESSES
 // ==========================================
 
-const ROUTER_ADDRESS =
-  process.env.ROUTER_ADDRESS ||
-  "0x546Bb0eB20fca50a9f9c7DFcb9b983dc96045d10";
+const ROUTER_ADDRESS = process.env.ROUTER_ADDRESS;
+const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS;
+const BRIDGE_ADDRESS = "0x0000000000000000000000000000000000000802";
 
-const FACTORY_ADDRESS =
-  process.env.FACTORY_ADDRESS ||
-  "0xE4C63d8eEAeC2B717c4e24d1Cfa4a57C0A1C7907";
-
-// ==========================================
-// ROUTING TOKENS
-// ==========================================
-//
-// TEST is currently the bridge token between
-// the existing NumenDEX liquidity pools.
-//
-// NDEX <-> TEST <-> NUMN
-//
-// Later we can move routing tokens to
-// configuration/database automatically.
-// ==========================================
-
-const TEST_ADDRESS =
-  process.env.TEST_ADDRESS ||
-  "0xa417b372ed6d6076fcce02f531f709b261fc2845";
-
-// ==========================================
 // ABIs
 // ==========================================
 
@@ -149,11 +127,11 @@ async function getPair(
 //
 // Example:
 //
-// NDEX -> TEST -> NUMN
+// TOKEN A -> NUMN -> TOKEN B
 //
 // requires:
 //
-// NDEX/TEST pair
+// TOKEN A/NUMN pair
 // TEST/NUMN pair
 //
 // ==========================================
@@ -229,46 +207,46 @@ async function findRoute(
   // 2. TEST BRIDGE ROUTE
   // ========================================
 
-  const testAddress =
+  const bridgeAddress =
     ethers.getAddress(
-      TEST_ADDRESS
+      BRIDGE_ADDRESS
     );
 
   // Avoid:
   //
-  // TEST -> TEST -> TOKEN
-  // TOKEN -> TEST -> TEST
+  // NUMN -> NUMN -> TOKEN
+  // TOKEN -> NUMN -> NUMN
   //
   if (
     tokenIn.toLowerCase() !==
-      testAddress.toLowerCase() &&
+      bridgeAddress.toLowerCase() &&
     tokenOut.toLowerCase() !==
-      testAddress.toLowerCase()
+      bridgeAddress.toLowerCase()
   ) {
-    const testPath = [
+    const bridgePath = [
       tokenIn,
-      testAddress,
+      bridgeAddress,
       tokenOut
     ];
 
-    const testCheck =
+    const bridgeCheck =
       await validatePath(
-        testPath
+        bridgePath
       );
 
-    if (testCheck.valid) {
+    if (bridgeCheck.valid) {
       return {
         routeType:
           "multi-hop",
 
         bridgeToken:
-          testAddress,
+          bridgeAddress,
 
         path:
-          testPath,
+          bridgePath,
 
         pairs:
-          testCheck.pairs
+          bridgeCheck.pairs
       };
     }
   }

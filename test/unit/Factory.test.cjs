@@ -393,20 +393,15 @@ describe("NumenDEXFactory", function () {
   // ===========================================================
 
   describe("Fee management", function () {
-    it(
-      "feeToSetter feeTo adresini değiştirebilmeli",
-      async function () {
-        await factory.setFeeTo(
-          user.address
-        );
-
-        expect(
-          await factory.feeTo()
-        ).to.equal(
-          user.address
-        );
-      }
-    );
+    it("restricts active fees to the project recipient and lets the admin switch them off", async function () {
+      const recipient = await factory.PROTOCOL_FEE_RECIPIENT();
+      expect(recipient).to.equal("0x0C334edE2931057fe8f14b66E07612da0a7a6574");
+      await expect(factory.setFeeTo(user.address)).to.be.revertedWith("NumenDEX: INVALID_FEE_RECIPIENT");
+      await factory.setFeeTo(recipient);
+      expect(await factory.feeTo()).to.equal(recipient);
+      await factory.setFeeTo(ethers.ZeroAddress);
+      expect(await factory.feeTo()).to.equal(ethers.ZeroAddress);
+    });
 
     it(
       "yetkisiz kullanıcı feeTo değiştirememeli",
@@ -465,13 +460,13 @@ describe("NumenDEXFactory", function () {
         await factory
           .connect(user)
           .setFeeTo(
-            other.address
+            await factory.PROTOCOL_FEE_RECIPIENT()
           );
 
         expect(
           await factory.feeTo()
         ).to.equal(
-          other.address
+          await factory.PROTOCOL_FEE_RECIPIENT()
         );
       }
     );

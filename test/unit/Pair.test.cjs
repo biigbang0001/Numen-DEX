@@ -4,7 +4,6 @@ const { ethers } = require("hardhat");
 describe("NumenDEXPair", function () {
   let owner;
   let user;
-  let feeReceiver;
 
   let factory;
   let tokenA;
@@ -120,8 +119,7 @@ describe("NumenDEXPair", function () {
   beforeEach(async function () {
     [
       owner,
-      user,
-      feeReceiver
+      user
     ] = await ethers.getSigners();
 
     await deployPair();
@@ -172,7 +170,7 @@ describe("NumenDEXPair", function () {
         expect(
           await pair.name()
         ).to.equal(
-          "NumenDEX LP Token"
+          "Numen DEX LP Token"
         );
 
         expect(
@@ -963,17 +961,30 @@ describe("NumenDEXPair", function () {
   // ===========================================================
 
   describe("Protocol fee", function () {
+    it("mints the protocol share to the operator after a swap and a liquidity event", async function () {
+      const recipient = await factory.PROTOCOL_FEE_RECIPIENT();
+      await factory.setFeeTo(recipient);
+      await addLiquidity();
+      const amount = ethers.parseEther("100");
+      const output = amount * 997n * LIQUIDITY_AMOUNT / (LIQUIDITY_AMOUNT * 1000n + amount * 997n);
+      await token0.transfer(await pair.getAddress(), amount);
+      await pair.swap(0n, output, user.address, "0x");
+      expect(await pair.balanceOf(recipient)).to.equal(0n);
+      await addLiquidity();
+      expect(await pair.balanceOf(recipient)).to.be.greaterThan(0n);
+    });
+
     it(
       "feeTo factory üzerinden ayarlanabilmeli",
       async function () {
         await factory.setFeeTo(
-          feeReceiver.address
+          await factory.PROTOCOL_FEE_RECIPIENT()
         );
 
         expect(
           await factory.feeTo()
         ).to.equal(
-          feeReceiver.address
+          await factory.PROTOCOL_FEE_RECIPIENT()
         );
       }
     );
@@ -995,7 +1006,7 @@ describe("NumenDEXPair", function () {
       "fee açıkken mint sonrası kLast güncellenmeli",
       async function () {
         await factory.setFeeTo(
-          feeReceiver.address
+          await factory.PROTOCOL_FEE_RECIPIENT()
         );
 
         await addLiquidity();

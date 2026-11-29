@@ -169,7 +169,7 @@ function Header({
 
     try {
       /*
-       * MetaMask gives NumenDEX an
+       * MetaMask gives Numen DEX an
        * Ethereum H160 address:
        *
        * 0x...
@@ -279,7 +279,7 @@ function Header({
 
           <div className="brand-copy">
             <div className="brand-name">
-              <span>NUMEN</span>
+              <span>Numen</span>{" "}
 
               <strong>
                 DEX

@@ -105,18 +105,18 @@ function App() {
 
   useEffect(() => {
     const pageTitles = {
-      swap: "Swap | NumenDEX",
-      explore: "Explore | NumenDEX",
-      pools: "Pools | NumenDEX",
-      portfolio: "Portfolio | NumenDEX",
-      assets: "Tokenization | NumenDEX",
-      privacy: "Privacy Policy | NumenDEX",
-      terms: "Terms of Service | NumenDEX",
+      swap: "Swap | Numen DEX",
+      explore: "Explore | Numen DEX",
+      pools: "Pools | Numen DEX",
+      portfolio: "Portfolio | Numen DEX",
+      assets: "Tokenization | Numen DEX",
+      privacy: "Privacy Policy | Numen DEX",
+      terms: "Terms of Service | Numen DEX",
     };
 
     document.title =
       pageTitles[activeMenu] ||
-      "NumenDEX";
+      "Numen DEX";
   }, [activeMenu]);
 
   useEffect(() => {

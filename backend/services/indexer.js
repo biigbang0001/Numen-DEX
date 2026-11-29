@@ -7,12 +7,12 @@ const Token = require("../models/Token.model");
 const IndexerState = require("../models/IndexerState.model");
 const Swap = require("../models/Swap.model");
 
-const FACTORY_ADDRESS = (process.env.FACTORY_ADDRESS || "0xE4C63d8eEAeC2B717c4e24d1Cfa4a57C0A1C7907").toLowerCase();
+const FACTORY_ADDRESS = process.env.FACTORY_ADDRESS.toLowerCase();
 const ZERO_ADDRESS = ethers.ZeroAddress.toLowerCase();
 const TRANSFER_TOPIC = ethers.id("Transfer(address,address,uint256)");
 const PAIR_CREATED_TOPIC = ethers.id("PairCreated(address,address,address,uint256)");
 const SWAP_TOPIC = ethers.id("Swap(address,uint256,uint256,uint256,uint256,address)");
-const INDEXER_STATE_KEY = "lastProcessedBlock:v2-genesis";
+const INDEXER_STATE_KEY = `lastProcessedBlock:${FACTORY_ADDRESS}`;
 const BATCH_SIZE = Math.max(50, Math.min(Number(process.env.INDEXER_BATCH_SIZE || 500), 2000));
 const POLL_INTERVAL_MS = Math.max(5000, Number(process.env.INDEXER_POLL_INTERVAL_MS || 12000));
 

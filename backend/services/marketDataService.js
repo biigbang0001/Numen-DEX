@@ -1,5 +1,7 @@
 const { ethers } = require("ethers");
 const Pool = require("../models/Pool.model");
+const { provider } = require("./rpc");
+const feeFactory = new ethers.Contract(process.env.FACTORY_ADDRESS, ["function feeTo() view returns (address)"], provider);
 const Swap = require("../models/Swap.model");
 const Token = require("../models/Token.model");
 
@@ -186,7 +188,9 @@ async function enrichPoolStatsWithUsd(stats) {
   const tvlUsd = reserve0 * p0 + reserve1 * p1;
   const volume1dUsd = Math.max(Number(stats.volume1d.token0 || 0) * p0, Number(stats.volume1d.token1 || 0) * p1);
   const volume30dUsd = Math.max(Number(stats.volume30d.token0 || 0) * p0, Number(stats.volume30d.token1 || 0) * p1);
-  const apr = tvlUsd > 0 ? (volume1dUsd * 0.003 * 365 / tvlUsd) * 100 : null;
+  const recipient = await feeFactory.feeTo().catch(() => null);
+  const lpRate = recipient === ethers.ZeroAddress ? 0.003 : 0.0025;
+  const apr = tvlUsd > 0 && recipient !== null ? (volume1dUsd * lpRate * 365 / tvlUsd) * 100 : null;
 
   return {
     ...stats,

@@ -710,7 +710,7 @@ export default function ExplorePage({
 
         {(loading || (tab === "transactions" && transactionsLoading)) && (
           <div className="explore-loading">
-            Loading NumenDEX markets…
+            Loading Numen DEX markets…
           </div>
         )}
 

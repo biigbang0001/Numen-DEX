@@ -13,19 +13,19 @@ function TermsPage({
           className="legal-back-button"
           onClick={onBack}
         >
-          ← Back to NumenDEX
+          ← Back to Numen DEX
         </button>
 
         <header className="legal-header">
           <span className="legal-kicker">
-            NumenDEX Legal
+            Numen DEX Legal
           </span>
 
           <h1>Terms of Service</h1>
 
           <p>
             These Terms govern access to and use
-            of the NumenDEX interface. By using
+            of the Numen DEX interface. By using
             the interface, you agree to these
             Terms.
           </p>
@@ -39,7 +39,7 @@ function TermsPage({
         <section>
           <h2>1. The service</h2>
           <p>
-            NumenDEX provides a non-custodial
+            Numen DEX provides a non-custodial
             software interface for interacting
             with decentralized smart contracts
             and blockchain infrastructure on
@@ -78,7 +78,7 @@ function TermsPage({
           <p>
             Blockchain transactions can be
             irreversible. Once a transaction is
-            submitted and confirmed, NumenDEX
+            submitted and confirmed, Numen DEX
             generally cannot cancel, reverse or
             modify it.
           </p>
@@ -120,10 +120,10 @@ function TermsPage({
         <section>
           <h2>6. Fees</h2>
           <p>
-            NumenDEX may describe its interface
+            Numen DEX may describe its interface
             as having zero app fees where no
             separate fee is charged by the
-            NumenDEX application for the relevant
+            Numen DEX application for the relevant
             action. Blockchain gas costs,
             protocol-level swap fees, token fees
             or third-party service fees can still
@@ -137,10 +137,10 @@ function TermsPage({
             Wallets, bridges, explorers, RPC
             providers, websites and other
             third-party services are independent
-            from the NumenDEX interface. Their
+            from the Numen DEX interface. Their
             availability, security and operation
             are outside the direct control of
-            NumenDEX.
+            Numen DEX.
           </p>
         </section>
 
@@ -148,7 +148,7 @@ function TermsPage({
           <h2>8. No investment advice</h2>
           <p>
             Information displayed through
-            NumenDEX is provided for software and
+            Numen DEX is provided for software and
             informational purposes. It is not
             investment, legal, tax or financial
             advice and does not guarantee the
@@ -210,18 +210,14 @@ function TermsPage({
             These Terms may be updated as the
             service changes. The latest version
             will be made available through
-            NumenDEX.
+            Numen DEX.
           </p>
         </section>
 
         <section>
           <h2>14. Contact</h2>
           <p>
-            Questions about these Terms can be
-            sent to{" "}
-            <a href="mailto:contact@numen-network.org">
-              contact@numen-network.org
-            </a>.
+            Contact the <a href="https://github.com/biigbang0001" target="_blank" rel="noreferrer">Numen DEX operator</a>.
           </p>
         </section>
       </article>

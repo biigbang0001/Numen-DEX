@@ -1,53 +1,25 @@
-require("dotenv").config();
+const project = require("../config/project.json");
 
-module.exports = async function ({ network }) {
-  console.log("");
-  console.log("==========================================");
-  console.log("NUMENDEX DEPLOYMENT CONFIG");
-  console.log("==========================================");
-
-  const chainId = Number(network.config.chainId);
-
-  console.log("Network:", network.name);
-  console.log("Chain ID:", chainId);
-  console.log(
-    "RPC:",
-    process.env.NUMEN_RPC_URL || "NOT SET"
-  );
-  console.log(
-    "Gas Price:",
-    process.env.NUMEN_GAS_PRICE_GWEI || "500",
-    "Gwei"
-  );
-  console.log(
-    "NUMN:",
-    process.env.NUMN_ADDRESS || "NOT SET"
-  );
-
-  if (chainId !== 32026) {
-    throw new Error(
-      `Wrong network. Expected Numen Mainnet 32026, got ${chainId}`
-    );
+module.exports = async function ({ deployments, ethers, getNamedAccounts, network }) {
+  const { deployer } = await getNamedAccounts();
+  const isLocal = network.name === "hardhat" || network.name === "localhost";
+  const chain = await ethers.provider.getNetwork();
+  if (!isLocal && (chain.chainId !== BigInt(project.chainId) || deployer?.toLowerCase() !== project.operator.toLowerCase())) {
+    throw new Error("Select the Numen DEX operator on Numen mainnet.");
   }
-
-  if (!process.env.NUMN_ADDRESS) {
-    throw new Error(
-      "NUMN_ADDRESS is missing from .env"
-    );
+  const admin = isLocal ? deployer : project.operator;
+  const addresses = {};
+  for (const [name, dependencies] of Object.entries(project.contracts)) {
+    const args = dependencies.map((dependency) => dependency === "$admin" ? admin : addresses[dependency]);
+    const result = await deployments.deploy(name, { from: deployer, args, log: true });
+    addresses[name] = result.address;
   }
-
-  if (
-    process.env.NUMN_ADDRESS.toLowerCase() !==
-    "0x0000000000000000000000000000000000000802"
-  ) {
-    throw new Error(
-      "Unexpected NUMN_ADDRESS."
-    );
+  const factory = await ethers.getContractAt("NumenDEXFactory", addresses.NumenDEXFactory);
+  const router = await ethers.getContractAt("NumenDEXRouter", addresses.NumenDEXRouter);
+  if (await factory.feeToSetter() !== ethers.getAddress(admin) ||
+      await factory.PROTOCOL_FEE_RECIPIENT() !== ethers.getAddress(project.operator) ||
+      await router.factory() !== addresses.NumenDEXFactory) {
+    throw new Error("Unexpected Numen DEX configuration.");
   }
-
-  console.log("");
-  console.log("✅ Deployment configuration OK.");
-  console.log("");
 };
-
-module.exports.tags = ["Config"];
+module.exports.tags = ["Core", "Assets", "NumenDEX"];

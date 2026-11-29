@@ -17,7 +17,7 @@ const FACTORY_ABI = [
 ];
 
 const factory = new ethers.Contract(
-  process.env.FACTORY_ADDRESS || "0xE4C63d8eEAeC2B717c4e24d1Cfa4a57C0A1C7907",
+  process.env.FACTORY_ADDRESS,
   FACTORY_ABI,
   provider
 );

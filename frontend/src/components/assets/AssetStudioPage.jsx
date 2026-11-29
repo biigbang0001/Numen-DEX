@@ -889,7 +889,7 @@ function AssetStudioPage({
             type="button"
             onClick={onBack}
           >
-            NumenDEX
+            Numen DEX
           </button>
 
           <span>

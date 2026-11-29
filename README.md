@@ -1,30 +1,13 @@
-# NumenDEX
+# Numen DEX
 
-## Install
-From the project root:
+Independent exchange and Asset Studio on Numen mainnet for [numen-dex.biigbangapp.dev](https://numen-dex.biigbangapp.dev). The upstream MIT license is included.
 
-```powershell
-cd backend
-npm install
-cd ..\frontend
-npm install
-```
+## Contracts and signing
 
-## Environment
-Use only the root `.env`. Do not create `backend/.env` or `frontend/.env`.
-See `.env.example` for supported variables.
+Swaps charge 0.30% per pool. When protocol fees are enabled, the pool allocates the protocol share on the next liquidity mint or burn. Users sign their own transactions on Numen.
 
-## Run backend
-```powershell
-cd backend
-npm start
-```
+Install with `npm ci`, `npm --prefix frontend ci` and `npm --prefix backend ci`. Run `npm test` for local contract tests, `npx hardhat deploy --network hardhat` to rehearse all twelve deployments and `npm --prefix frontend run build` to build the site.
 
-## Run frontend
-```powershell
-cd frontend
-npm run dev
-```
+## Serving the exchange
 
-## Token logos
-Put trusted PNG/WebP token images in `frontend/public/tokens/` and map each image by contract address in `frontend/src/config/tokenLogos.js`.
+The frontend loads `/deployment.json` at startup. The API reads the same document through `DEPLOYMENT_FILE`. An empty contract map serves the prelaunch state. For local development, put the verified manifest in `frontend/public/deployment.json`, configure the root `.env` using `.env.example`, and run `npm --prefix backend start` and `npm --prefix frontend run dev`.

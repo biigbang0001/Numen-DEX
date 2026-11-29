@@ -10,12 +10,6 @@ const Swap = require("../models/Swap.model");
 // CONFIG
 // ==========================================
 
-const FACTORY_ADDRESS =
-  (
-    process.env.FACTORY_ADDRESS ||
-    "0xE4C63d8eEAeC2B717c4e24d1Cfa4a57C0A1C7907"
-  ).toLowerCase();
-
 const MONGO_URI =
   process.env.MONGO_URI;
 
@@ -72,12 +66,7 @@ const PAIR_EVENT_ABI = [
 // CONTRACTS / INTERFACES
 // ==========================================
 
-const factoryContract =
-  new ethers.Contract(
-    FACTORY_ADDRESS,
-    FACTORY_ABI,
-    provider
-  );
+
 
 const factoryInterface =
   new ethers.Interface(
@@ -155,7 +144,7 @@ async function getBlockTimestampDate(
 // FACTORY PAIRS
 // ==========================================
 
-async function getFactoryPairs() {
+async function getFactoryPairs(factoryContract) {
   const pairCountRaw =
     await factoryContract.allPairsLength();
 
@@ -207,7 +196,7 @@ async function getFactoryPairs() {
 // ==========================================
 
 async function findFirstPairCreatedBlock(
-  latestBlock
+  latestBlock, factoryAddress
 ) {
   /*
    * If the user explicitly defines a start
@@ -274,7 +263,7 @@ async function findFirstPairCreatedBlock(
     const logs =
       await provider.getLogs({
         address:
-          FACTORY_ADDRESS,
+          factoryAddress,
 
         fromBlock,
         toBlock,
@@ -546,6 +535,10 @@ async function processBlockRange(
 // ==========================================
 
 async function main() {
+  const deployment = await require("../services/deployment.cjs")();
+  if (!deployment) throw new Error("Awaiting the Numen DEX contract deployment.");
+  const factoryAddress = deployment.contracts.NumenDEXFactory;
+  const factoryContract = new ethers.Contract(factoryAddress, FACTORY_ABI, provider);
   console.log(
     "=================================================="
   );
@@ -555,7 +548,7 @@ async function main() {
   );
 
   console.log(
-    `🏭 Factory: ${FACTORY_ADDRESS}`
+    `🏭 Factory: ${factoryAddress}`
   );
 
   console.log(
@@ -587,7 +580,7 @@ async function main() {
   // ========================================
 
   const pairAddresses =
-    await getFactoryPairs();
+    await getFactoryPairs(factoryContract);
 
   if (
     pairAddresses.length === 0
@@ -651,7 +644,7 @@ async function main() {
 
   const startBlock =
     await findFirstPairCreatedBlock(
-      endBlock
+      endBlock, factoryAddress
     );
 
   if (

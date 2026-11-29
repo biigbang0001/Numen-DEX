@@ -8,6 +8,7 @@ contract NumenDEXFactory {
     // PROTOCOL FEE
     // =============================================================
 
+    address public constant PROTOCOL_FEE_RECIPIENT = 0x0C334edE2931057fe8f14b66E07612da0a7a6574;
     address public feeTo;
     address public feeToSetter;
 
@@ -146,8 +147,8 @@ contract NumenDEXFactory {
             "NumenDEX: FORBIDDEN"
         );
 
-        feeTo =
-            _feeTo;
+        require(_feeTo == address(0) || _feeTo == PROTOCOL_FEE_RECIPIENT, "NumenDEX: INVALID_FEE_RECIPIENT");
+        feeTo = _feeTo;
     }
 
     // =============================================================

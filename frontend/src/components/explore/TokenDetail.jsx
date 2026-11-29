@@ -487,7 +487,7 @@ export default function TokenDetail({
         <aside className="token-detail-swap">
           <div className="token-detail-swap-heading">
             <strong>Trade {symbol}</strong>
-            <span>NumenDEX · zero app fees</span>
+            <span>Numen DEX · zero app fees</span>
           </div>
 
           {primaryPool ? (
@@ -506,7 +506,7 @@ export default function TokenDetail({
             <div className="token-detail-no-pool">
               <strong>No liquidity pool found</strong>
               <p>
-                This token does not currently have an indexed NumenDEX pool.
+                This token does not currently have an indexed Numen DEX pool.
               </p>
             </div>
           )}
@@ -548,7 +548,7 @@ export default function TokenDetail({
         <h2>About</h2>
         <p>
           {token?.description ||
-            `${name} (${symbol}) is an indexed token on Numen Network. NumenDEX only displays on-chain and indexed market data that is currently available.`}
+            `${name} (${symbol}) is an indexed token on Numen Network. Numen DEX only displays on-chain and indexed market data that is currently available.`}
         </p>
 
         <div className="token-detail-links">
@@ -686,7 +686,7 @@ export default function TokenDetail({
 
             {!loading && pools.length === 0 && (
               <div className="token-detail-empty">
-                No indexed NumenDEX pools for this token.
+                No indexed Numen DEX pools for this token.
               </div>
             )}
           </div>

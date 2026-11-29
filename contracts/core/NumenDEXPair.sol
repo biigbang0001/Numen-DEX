@@ -21,7 +21,7 @@ contract NumenDEXPair {
     // LP TOKEN
     // =============================================================
 
-    string public constant name = "NumenDEX LP Token";
+    string public constant name = "Numen DEX LP Token";
     string public constant symbol = "NDEX-LP";
     uint8 public constant decimals = 18;
 

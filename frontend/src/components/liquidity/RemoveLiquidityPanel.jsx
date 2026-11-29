@@ -462,7 +462,7 @@ function RemoveLiquidityPanel({
         <div className="remove-liquidity-header">
           <div>
             <span className="remove-liquidity-eyebrow">
-              NumenDEX
+              Numen DEX
             </span>
 
             <h2>

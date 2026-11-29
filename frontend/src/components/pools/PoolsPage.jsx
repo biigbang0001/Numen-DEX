@@ -607,7 +607,7 @@ function PoolsPage({
 
         <p>
           Contribute liquidity to
-          NumenDEX pools and earn
+          Numen DEX pools and earn
           fees and rewards.
         </p>
       </section>
@@ -788,7 +788,7 @@ function PoolsPage({
 
               <p>
                 Connect your wallet to
-                view your NumenDEX
+                view your Numen DEX
                 liquidity positions.
               </p>
             </div>

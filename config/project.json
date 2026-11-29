@@ -1,0 +1,36 @@
+{
+  "id": "biigbang-numen-dex",
+  "chainId": 32026,
+  "operator": "0x0C334edE2931057fe8f14b66E07612da0a7a6574",
+  "contracts": {
+    "NumenDEXFactory": [
+      "$admin"
+    ],
+    "NumenDEXRouter": [
+      "NumenDEXFactory"
+    ],
+    "NumenAssetRegistry": [],
+    "NumenObjectRegistry": [],
+    "NumenMetadataRegistry": [
+      "NumenAssetRegistry"
+    ],
+    "NumenObjectBinding": [
+      "NumenAssetRegistry",
+      "NumenObjectRegistry"
+    ],
+    "NumenAttestationRegistry": [
+      "NumenAssetRegistry",
+      "NumenObjectRegistry"
+    ],
+    "NumenDocumentRegistry": [
+      "NumenAssetRegistry",
+      "NumenObjectRegistry"
+    ],
+    "NumenProvenanceRegistry": [
+      "NumenAssetRegistry"
+    ],
+    "NumenFungibleFactory": [],
+    "NumenERC721Factory": [],
+    "NumenERC1155Factory": []
+  }
+}

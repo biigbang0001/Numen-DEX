@@ -13,19 +13,19 @@ function PrivacyPage({
           className="legal-back-button"
           onClick={onBack}
         >
-          ← Back to NumenDEX
+          ← Back to Numen DEX
         </button>
 
         <header className="legal-header">
           <span className="legal-kicker">
-            NumenDEX Legal
+            Numen DEX Legal
           </span>
 
           <h1>Privacy Policy</h1>
 
           <p>
             This Privacy Policy explains how the
-            NumenDEX interface handles information
+            Numen DEX interface handles information
             when you access or use the service.
           </p>
 
@@ -38,7 +38,7 @@ function PrivacyPage({
         <section>
           <h2>1. Overview</h2>
           <p>
-            NumenDEX is a non-custodial interface
+            Numen DEX is a non-custodial interface
             for interacting with smart contracts
             and public blockchain infrastructure
             on Numen Network. You do not need to
@@ -60,11 +60,11 @@ function PrivacyPage({
           </p>
 
           <p>
-            NumenDEX does not need your wallet
+            Numen DEX does not need your wallet
             private key or seed phrase. You should
             never provide those credentials to
-            NumenDEX or to anyone claiming to
-            represent NumenDEX.
+            Numen DEX or to anyone claiming to
+            represent Numen DEX.
           </p>
         </section>
 
@@ -107,7 +107,7 @@ function PrivacyPage({
           <h2>5. Public blockchain data</h2>
           <p>
             Blockchain information is public by
-            design. NumenDEX cannot delete,
+            design. Numen DEX cannot delete,
             modify or make private information
             that has already been written to
             Numen Network or another public
@@ -118,7 +118,7 @@ function PrivacyPage({
         <section>
           <h2>6. Third-party services</h2>
           <p>
-            NumenDEX may link to or interact with
+            Numen DEX may link to or interact with
             independent services such as wallets,
             explorers, RPC infrastructure, bridges,
             social platforms or other websites.
@@ -142,7 +142,7 @@ function PrivacyPage({
         <section>
           <h2>8. Children</h2>
           <p>
-            NumenDEX is not intended for children
+            Numen DEX is not intended for children
             who are not legally permitted to use
             blockchain or financial software in
             their jurisdiction.
@@ -155,18 +155,14 @@ function PrivacyPage({
             This policy may be updated as the
             interface, infrastructure or applicable
             requirements change. The latest version
-            will be made available through NumenDEX.
+            will be made available through Numen DEX.
           </p>
         </section>
 
         <section>
           <h2>10. Contact</h2>
           <p>
-            Questions about this Privacy Policy can
-            be sent to{" "}
-            <a href="mailto:contact@numen-network.org">
-              contact@numen-network.org
-            </a>.
+            Contact the <a href="https://github.com/biigbang0001" target="_blank" rel="noreferrer">Numen DEX operator</a>.
           </p>
         </section>
       </article>

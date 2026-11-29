@@ -22,7 +22,7 @@ function AssetPermissionsStep({
   const pauseAuthority =
     form.pauseAuthority || "";
 
-  const useConnectedWallet = (
+  const fillFromConnectedWallet = (
     field
   ) => {
     if (!connectedAccount) {
@@ -73,7 +73,7 @@ function AssetPermissionsStep({
           !connectedAccount
         }
         onClick={() =>
-          useConnectedWallet(
+          fillFromConnectedWallet(
             field
           )
         }

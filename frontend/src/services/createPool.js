@@ -7,13 +7,11 @@ import {
   isAddress,
 } from "ethers";
 
-const NUMEN_CHAIN_ID = 32026;
+import { CONTRACT_ADDRESSES, NUMEN_NETWORK } from "../config/network";
 
-const NUMEN_RPC_URL =
-  "https://rpc.numen-network.org";
-
-const FACTORY_ADDRESS =
-  "0xE4C63d8eEAeC2B717c4e24d1Cfa4a57C0A1C7907";
+const NUMEN_CHAIN_ID = NUMEN_NETWORK.chainId;
+const NUMEN_RPC_URL = NUMEN_NETWORK.rpcUrls[0];
+const FACTORY_ADDRESS = CONTRACT_ADDRESSES.FACTORY;
 
 const FACTORY_ABI = [
   "function getPair(address tokenA, address tokenB) external view returns (address pair)",

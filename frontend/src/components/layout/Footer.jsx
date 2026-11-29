@@ -26,7 +26,7 @@ function Footer({
               onClick={() =>
                 onNavigate?.("swap")
               }
-              aria-label="Go to NumenDEX Swap"
+              aria-label="Go to Numen DEX Swap"
             >
               <span className="footer-logo-shell">
                 <NumenLogo size={44} />
@@ -34,7 +34,7 @@ function Footer({
 
               <span className="footer-brand-copy">
                 <span className="footer-brand-name">
-                  <span>NUMEN</span>
+                  <span>Numen</span>{" "}
                   <strong>DEX</strong>
                 </span>
 
@@ -72,7 +72,7 @@ function Footer({
               <span />
 
               <div>
-                <h3>Official Links</h3>
+                <h3>Numen Network</h3>
 
                 <p>
                   Explore Numen Network products,
@@ -190,7 +190,7 @@ function Footer({
         <div className="footer-bottom">
           <div className="footer-copyright">
             <span>
-              © 2026 NumenDEX
+              © 2026 Numen DEX
             </span>
 
             <span

@@ -1428,7 +1428,7 @@ function AddLiquidityPage({
 
                 <p>
                   Supply two tokens and earn
-                  fees from NumenDEX swaps.
+                  fees from Numen DEX swaps.
                 </p>
               </div>
 

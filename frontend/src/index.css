@@ -152,3 +152,18 @@ p {
 ::-webkit-scrollbar-thumb:hover {
   background: #373c50;
 }
+.deployment-status {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 2rem;
+  text-align: center;
+  gap: 1rem;
+  background: #0b1016;
+  color: #f4f7fa;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+.deployment-status h1, .deployment-status p { margin: 0; }
+.deployment-status p { max-width: 40ch; color: #b7c3ce; }

@@ -227,7 +227,7 @@ export default function PortfolioPage({
           <span>NUMEN PORTFOLIO</span>
           <h1>Your on-chain portfolio</h1>
           <p>
-            Connect your wallet to view token balances and NumenDEX
+            Connect your wallet to view token balances and Numen DEX
             liquidity positions.
           </p>
           <button type="button" onClick={onConnect} disabled={connecting}>
@@ -429,7 +429,7 @@ export default function PortfolioPage({
                 <div className="portfolio-section-heading compact">
                   <div>
                     <h2>Liquidity</h2>
-                    <p>Your NumenDEX positions</p>
+                    <p>Your Numen DEX positions</p>
                   </div>
                   <button
                     type="button"
@@ -563,7 +563,7 @@ export default function PortfolioPage({
           <div className="portfolio-tab-title">
             <div>
               <h1>Liquidity</h1>
-              <p>{positions.length} active NumenDEX positions</p>
+              <p>{positions.length} active Numen DEX positions</p>
             </div>
 
             <div className="portfolio-tab-actions">

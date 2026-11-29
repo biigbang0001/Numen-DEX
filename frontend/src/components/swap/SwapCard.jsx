@@ -1488,7 +1488,7 @@ function SwapCard({
           <span>
             Swaps are executed on
             Numen Network through
-            NumenDEX liquidity pools.
+            Numen DEX liquidity pools.
           </span>
         </div>
       </section>

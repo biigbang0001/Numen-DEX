@@ -264,7 +264,7 @@ function TokenSelector({
         <div className="token-selector-footer">
           <span>
             Token list provided by
-            NumenDEX
+            Numen DEX
           </span>
         </div>
       </div>

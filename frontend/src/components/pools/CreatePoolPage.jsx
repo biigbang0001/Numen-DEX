@@ -13,29 +13,9 @@ import "./CreatePoolPage.css";
 import useCreatePool from "../../hooks/useCreatePool";
 import TokenSelectorModal from "./TokenSelectorModal";
 
-const KNOWN_TOKENS = [
-  {
-    symbol: "NUMN",
-    name: "Numen",
-    address:
-      "0x0000000000000000000000000000000000000802",
-    decimals: 18,
-  },
-  {
-    symbol: "NDEX",
-    name: "NumenDEX",
-    address:
-      "0x2456f756084bc884f59bf1aa92845dee142cdb56",
-    decimals: 18,
-  },
-  {
-    symbol: "TEST",
-    name: "Test Token",
-    address:
-      "0xa417b372ed6d6076fcce02f531f709b261fc2845",
-    decimals: 18,
-  },
-];
+import { DEFAULT_TOKEN } from "../../config/network";
+
+const KNOWN_TOKENS = [DEFAULT_TOKEN];
 
 function shortAddress(address) {
   if (!address) {
@@ -692,7 +672,7 @@ function CreatePoolPage({
                       </h3>
 
                       <p>
-                        NumenDEX uses a fixed V2 pool
+                        Numen DEX uses a fixed V2 pool
                         configuration.
                       </p>
                     </div>
@@ -860,7 +840,7 @@ function CreatePoolPage({
                       </h3>
 
                       <span>
-                        NumenDEX v2 · 0.30%
+                        Numen DEX v2 · 0.30%
                       </span>
                     </div>
                   </div>

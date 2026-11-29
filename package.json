@@ -4,7 +4,9 @@
   "description": "NumenDEX Smart Contracts & Hardhat Environment",
   "type": "module",
   "scripts": {
-    "compile": "npx hardhat compile"
+    "compile": "npx hardhat compile",
+    "test": "hardhat test",
+    "deploy:wallet": "hardhat compile && node scripts/wallet-deploy.cjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.1.2",

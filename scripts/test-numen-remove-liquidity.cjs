@@ -18,13 +18,13 @@ async function main() {
     "0x0000000000000000000000000000000000000802";
 
   const TEST_ADDRESS =
-    "0xa417b372ed6d6076fcce02f531f709b261fc2845";
+    process.env.TEST_TOKEN_ADDRESS;
 
   const EXPECTED_PAIR =
-    "0x5fe019dD3B708999759D0F23083cdDC4fB3fAc49";
+    process.env.TEST_PAIR_ADDRESS;
 
   const EXPECTED_WALLET =
-    "0x478C47d215bbfc43F25FAB48B4100bB1BbE1a6Dc";
+    require("../config/project.json").operator;
 
   const FACTORY_ADDRESS =
     process.env.FACTORY_ADDRESS;

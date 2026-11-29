@@ -1,7 +1,7 @@
 function NumenLogo({
   size = 32,
   className = "",
-  alt = "NumenDEX",
+  alt = "Numen DEX",
 }) {
   return (
     <img

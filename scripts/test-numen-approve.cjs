@@ -79,7 +79,7 @@ async function main() {
     await signer.getAddress();
 
   const expectedSigner =
-    "0x478C47d215bbfc43F25FAB48B4100bB1BbE1a6Dc";
+    require("../config/project.json").operator;
 
   console.log(
     "Wallet:",
