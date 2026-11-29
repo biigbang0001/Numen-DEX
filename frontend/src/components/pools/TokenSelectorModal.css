@@ -266,9 +266,11 @@
 }
 
 .token-selector-row.disabled {
-  opacity: 0.38;
-
   cursor: not-allowed;
+}
+
+.token-selector-row.disabled .token-selector-token-info {
+  opacity: 0.75;
 }
 
 .token-selector-icon {

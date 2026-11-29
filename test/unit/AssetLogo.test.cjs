@@ -5,6 +5,25 @@ const { LOGO_SIZE } = require("../../config/assetLogo.mjs");
 const { decodePixels, encodeLogo, logoPermission } = require("../../backend/services/assetLogo");
 
 describe("DEX asset logos", function () {
+  it("fits off-center artwork by its alpha bounds and preserves translucent edges", async function () {
+    const { artworkFrame } = await import("../../frontend/src/services/logoArtwork.js");
+    const pixels = new Uint8Array(72 * 72 * 4);
+    pixels[(18 * 72 + 18) * 4 + 3] = 1;
+    pixels[(52 * 72 + 53) * 4 + 3] = 255;
+    assert.deepEqual(artworkFrame(pixels, 72), { scale: 2, x: -36, y: -35 });
+    const tall = new Uint8Array(8 * 8 * 4);
+    tall[(1 * 8 + 5) * 4 + 3] = tall[(4 * 8 + 5) * 4 + 3] = 255;
+    assert.deepEqual(artworkFrame(tall, 8), { scale: 2, x: -7, y: -2 });
+  });
+
+  it("keeps fully covered artwork at its original size and detects an empty image", async function () {
+    const { artworkFrame } = await import("../../frontend/src/services/logoArtwork.js");
+    const pixels = new Uint8Array(4 * 4 * 4).fill(255);
+    assert.deepEqual(artworkFrame(pixels, 4), { scale: 1, x: 0, y: 0 });
+    for (let i = 3; i < pixels.length; i += 4) pixels[i] = 0;
+    assert.equal(artworkFrame(pixels, 4), null);
+  });
+
   it("accepts a complete square of pixels and serves it as a bounded PNG", function () {
     const rgba = Buffer.alloc(LOGO_SIZE * LOGO_SIZE * 4, 85);
     assert.equal(decodePixels("not an image"), null);

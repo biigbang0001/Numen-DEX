@@ -311,6 +311,12 @@
   font-size: 14px;
 }
 
+.token-row-placeholder:has(> .dex-asset-logo) {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+
 .token-row-details {
   min-width: 0;
 
@@ -363,7 +369,10 @@
 
 .token-row-disabled {
   cursor: default;
-  opacity: 0.48;
+}
+
+.token-row-disabled .token-row-details {
+  opacity: 0.75;
 }
 
 .token-row-disabled:hover {

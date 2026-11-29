@@ -23,11 +23,3 @@
 .token-row-end .selector-holding {
   max-width: 100%;
 }
-
-.token-row:disabled:has(.selector-holding) {
-  opacity: 1;
-}
-
-.token-row:disabled .token-row-left {
-  opacity: 0.65;
-}

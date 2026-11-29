@@ -2,6 +2,7 @@ import { BrowserProvider, decodeBase64, encodeBase64, getAddress, keccak256 } fr
 import { logoDomain, logoTypes, LOGO_SIZE } from "../../../config/assetLogo.mjs";
 import { CONTRACT_ADDRESSES, NUMEN_NETWORK } from "../config/network";
 import { getLogoPermission, saveAssetLogo } from "./api";
+import { artworkFrame } from "./logoArtwork";
 
 export async function prepareLogo(file) {
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
@@ -14,8 +15,17 @@ export async function prepareLogo(file) {
     const ctx = canvas.getContext("2d");
     const scale = LOGO_SIZE / Math.max(bitmap.width, bitmap.height);
     const w = bitmap.width * scale, h = bitmap.height * scale;
-    ctx.drawImage(bitmap, (LOGO_SIZE - w) / 2, (LOGO_SIZE - h) / 2, w, h);
-    const rgba = ctx.getImageData(0, 0, LOGO_SIZE, LOGO_SIZE).data;
+    const draw = () => ctx.drawImage(bitmap, (LOGO_SIZE - w) / 2, (LOGO_SIZE - h) / 2, w, h);
+    draw();
+    let rgba = ctx.getImageData(0, 0, LOGO_SIZE, LOGO_SIZE).data;
+    const frame = artworkFrame(rgba, LOGO_SIZE);
+    if (!frame) throw new Error("This image is fully transparent. Choose a visible logo.");
+    if (frame.scale !== 1 || frame.x !== 0 || frame.y !== 0) {
+      ctx.clearRect(0, 0, LOGO_SIZE, LOGO_SIZE);
+      ctx.setTransform(frame.scale, 0, 0, frame.scale, frame.x, frame.y);
+      draw();
+      rgba = ctx.getImageData(0, 0, LOGO_SIZE, LOGO_SIZE).data;
+    }
     return { name: file.name, pixels: encodeBase64(new Uint8Array(rgba.buffer)), preview: canvas.toDataURL("image/png") };
   } finally { bitmap.close(); }
 }
