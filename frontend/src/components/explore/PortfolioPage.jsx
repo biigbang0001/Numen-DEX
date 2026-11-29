@@ -3,10 +3,8 @@ import { getPools, getTokens } from "../../services/api";
 import { getTokenBalance } from "../../services/balance";
 import { getWalletPoolPositions } from "../../services/positions";
 import { TOKEN_ADDRESSES } from "../../config/network";
-import {
-  evmToNumenAddress,
-  getNumenAccountExplorerUrl,
-} from "../../utils/numenAddress";
+import { getNumenAccountExplorerUrl } from "../../utils/numenAddress";
+import useNumenAddress from "../../hooks/useNumenAddress";
 import "./PortfolioPage.css";
 
 const TABS = [
@@ -162,13 +160,7 @@ export default function PortfolioPage({
     };
   }, [account, isNumenNetwork]);
 
-  const numenAddress = useMemo(() => {
-    try {
-      return account ? evmToNumenAddress(account) : "";
-    } catch {
-      return "";
-    }
-  }, [account]);
+  const numenAddress = useNumenAddress(isNumenNetwork ? account : "");
 
   const filteredTokens = useMemo(() => {
     const needle = tokenQuery.trim().toLowerCase();

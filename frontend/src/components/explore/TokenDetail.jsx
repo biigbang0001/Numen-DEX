@@ -487,7 +487,7 @@ export default function TokenDetail({
         <aside className="token-detail-swap">
           <div className="token-detail-swap-heading">
             <strong>Trade {symbol}</strong>
-            <span>Numen DEX · zero app fees</span>
+            <span>0.30% swap fee per pool</span>
           </div>
 
           {primaryPool ? (

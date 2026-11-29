@@ -8,10 +8,8 @@ import "./Header.css";
 
 import NumenLogo from "../common/NumenLogo";
 
-import {
-  evmToNumenAddress,
-  getNumenAccountExplorerUrl,
-} from "../../utils/numenAddress";
+import { getNumenAccountExplorerUrl } from "../../utils/numenAddress";
+import useNumenAddress from "../../hooks/useNumenAddress";
 
 
 const NAV_ITEMS = [
@@ -168,21 +166,6 @@ function Header({
     }
 
     try {
-      /*
-       * MetaMask gives Numen DEX an
-       * Ethereum H160 address:
-       *
-       * 0x...
-       *
-       * Numen Explorer account pages
-       * use the corresponding Numen
-       * SS58 address.
-       *
-       * getNumenAccountExplorerUrl()
-       * performs that conversion before
-       * constructing the Explorer URL.
-       */
-
       const explorerUrl =
         getNumenAccountExplorerUrl(
           account
@@ -241,22 +224,7 @@ function Header({
      NUMEN SS58 ADDRESS
      ========================================================= */
 
-  let numenAddress = "";
-
-  if (
-    account &&
-    isNumenNetwork
-  ) {
-    try {
-      numenAddress =
-        evmToNumenAddress(
-          account
-        );
-    } catch {
-      numenAddress = "";
-    }
-  }
-
+  const numenAddress = useNumenAddress(isNumenNetwork ? account : "");
 
   return (
     <header className="topbar">

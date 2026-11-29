@@ -1,14 +1,14 @@
 import {
-  addressToEvm,
   decodeAddress,
   encodeAddress,
-  evmToAddress,
+  keccakAsU8a,
 } from "@polkadot/util-crypto";
 
 import {
-  hexToU8a,
   u8aToHex,
 } from "@polkadot/util";
+
+import { NUMEN_NETWORK } from "../config/network";
 
 export const NUMEN_SS58_PREFIX = 14240;
 
@@ -44,13 +44,8 @@ export function isNumenAddress(address) {
   }
 
   try {
-    decodeAddress(
-      String(address).trim(),
-      false,
-      NUMEN_SS58_PREFIX
-    );
-
-    return true;
+    return !String(address).trim().startsWith("0x") &&
+      decodeAddress(String(address).trim(), false, NUMEN_SS58_PREFIX).length === 32;
   } catch {
     return false;
   }
@@ -61,119 +56,42 @@ export function isNumenAddress(address) {
    EVM -> NUMEN SS58
    ========================================================= */
 
-export function evmToNumenAddress(
-  evmAddress
-) {
-  if (!isEvmAddress(evmAddress)) {
-    throw new Error(
-      "Invalid EVM address."
-    );
-  }
-
-  const normalized =
-    String(evmAddress)
-      .trim()
-      .toLowerCase();
-
-  const evmBytes =
-    hexToU8a(normalized);
-
-  return evmToAddress(
-    evmBytes,
-    NUMEN_SS58_PREFIX
-  );
+export async function evmToNumenAddress(address, signal) {
+  if (!isEvmAddress(address)) throw new Error("Invalid EVM address.");
+  const response = await fetch(NUMEN_NETWORK.rpcUrls[0], {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "state_call",
+      params: ["ReviveApi_account_id", String(address).trim().toLowerCase()] }),
+    signal,
+  });
+  if (!response.ok) throw new Error("Could not resolve the Numen account.");
+  const { result } = await response.json();
+  if (!/^0x[0-9a-f]{64}$/i.test(result)) throw new Error("Invalid account from the Numen node.");
+  return encodeAddress(result, NUMEN_SS58_PREFIX);
 }
 
-
-/* =========================================================
-   NUMEN SS58 -> EVM
-   ========================================================= */
-
-export function numenToEvmAddress(
-  numenAddress
-) {
-  if (!isNumenAddress(numenAddress)) {
-    throw new Error(
-      "Invalid Numen address."
-    );
-  }
-
-  const evmBytes =
-    addressToEvm(
-      String(numenAddress).trim()
-    );
-
-  return u8aToHex(
-    evmBytes
-  );
+export function numenToEvmAddress(address) {
+  if (!isNumenAddress(address)) throw new Error("Invalid Numen address.");
+  const id = decodeAddress(String(address).trim());
+  // Revive preserves the H160 of a padded Ethereum account and hashes native accounts.
+  return u8aToHex(id.subarray(20).every((byte) => byte === 0xee)
+    ? id.subarray(0, 20) : keccakAsU8a(id, 256).subarray(12));
 }
 
-
-/* =========================================================
-   NORMALIZE TO NUMEN SS58
-   ========================================================= */
-
-export function normalizeNumenAddress(
-  address
-) {
-  if (!address) {
-    throw new Error(
-      "Address is required."
-    );
-  }
-
-  const value =
-    String(address).trim();
-
-  /*
-   * MetaMask / EVM address
-   */
-  if (isEvmAddress(value)) {
-    return evmToNumenAddress(
-      value
-    );
-  }
-
-  /*
-   * Existing Substrate/SS58 address.
-   *
-   * Decode it and encode again using
-   * Numen's SS58 prefix.
-   */
-  try {
-    const decoded =
-      decodeAddress(value);
-
-    return encodeAddress(
-      decoded,
-      NUMEN_SS58_PREFIX
-    );
-  } catch {
-    throw new Error(
-      "Invalid EVM or Numen address."
-    );
-  }
+function normalizeSs58(address) {
+  const id = decodeAddress(String(address).trim());
+  if (id.length !== 32) throw new Error("Invalid Numen account ID.");
+  return encodeAddress(id, NUMEN_SS58_PREFIX);
 }
 
+export async function normalizeNumenAddress(address) {
+  return isEvmAddress(address) ? evmToNumenAddress(address) : normalizeSs58(address);
+}
 
-/* =========================================================
-   ACCOUNT EXPLORER URL
-   ========================================================= */
-
-export function getNumenAccountExplorerUrl(
-  address
-) {
-  const numenAddress =
-    normalizeNumenAddress(
-      address
-    );
-
-  return (
-    `${NUMEN_EXPLORER_URL}/account/` +
-    encodeURIComponent(
-      numenAddress
-    )
-  );
+export function getNumenAccountExplorerUrl(address) {
+  if (isEvmAddress(address)) return NUMEN_EXPLORER_URL + "/address/" + String(address).trim().toLowerCase();
+  return NUMEN_EXPLORER_URL + "/account/" + encodeURIComponent(normalizeSs58(address));
 }
 
 

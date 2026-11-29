@@ -120,14 +120,10 @@ function TermsPage({
         <section>
           <h2>6. Fees</h2>
           <p>
-            Numen DEX may describe its interface
-            as having zero app fees where no
-            separate fee is charged by the
-            Numen DEX application for the relevant
-            action. Blockchain gas costs,
-            protocol-level swap fees, token fees
-            or third-party service fees can still
-            apply.
+            Each pool charges 0.30% on swaps. When protocol fees are enabled,
+            about one sixth of the growth from swap fees accrues to the
+            protocol in liquidity pool shares. Network gas applies separately.
+            Individual tokens and third-party services may charge their own fees.
           </p>
         </section>
 

@@ -992,8 +992,7 @@ function App() {
 
             {!chartOpen && (
               <p className="swap-home-fee-note">
-                Buy and sell crypto on Numen with{" "}
-                <strong>zero app fees</strong>.
+                Swaps cost <strong>0.30% per pool</strong> plus network gas.
               </p>
             )}
           </div>
