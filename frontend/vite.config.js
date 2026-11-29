@@ -5,4 +5,14 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   envDir: '..',
   plugins: [react()],
+  build: {
+    license: { fileName: 'THIRD-PARTY-LICENSES.txt' },
+    rolldownOptions: {
+      output: {
+        assetFileNames(asset) {
+          return asset.names.includes('LICENSE') ? 'LICENSE.txt' : 'assets/[name]-[hash][extname]'
+        },
+      },
+    },
+  },
 })

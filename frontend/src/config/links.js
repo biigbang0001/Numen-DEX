@@ -7,6 +7,8 @@ export const LINKS = {
   rpc: "https://rpc.numen-network.org",
 
   github: "https://github.com/numen-network",
+  dexSource: "https://github.com/biigbang0001/Numen-DEX",
+  upstreamDex: "https://github.com/numen-network/numendex",
   blockchainGithub: "https://github.com/numen-network/numen",
 
   x: "https://x.com/NumenOnchain",

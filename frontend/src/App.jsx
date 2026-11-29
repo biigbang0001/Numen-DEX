@@ -24,12 +24,17 @@ import TokenDetail from "./components/explore/TokenDetail";
 import PortfolioPage from "./components/portfolio/PortfolioPage";
 import PrivacyPage from "./components/legal/PrivacyPage";
 import TermsPage from "./components/legal/TermsPage";
+import CreditsPage from "./components/legal/CreditsPage";
+import ContractsPage from "./components/contracts/ContractsPage";
 
 import useTheme from "./hooks/useTheme";
 import useWallet from "./hooks/useWallet";
 
-const PAGE_PATHS = { swap: "/", explore: "/explore", pools: "/pools", portfolio: "/portfolio", assets: "/assets", privacy: "/privacy", terms: "/terms" };
-function menuFromPath() { return Object.entries(PAGE_PATHS).find(([, path]) => path === window.location.pathname)?.[0] || "swap"; }
+const PAGE_PATHS = { swap: "/", explore: "/explore", pools: "/pools", portfolio: "/portfolio", assets: "/assets", privacy: "/privacy", terms: "/terms", credits: "/credits", contracts: "/contracts" };
+function menuFromPath() {
+  const current = window.location.pathname.replace(/\/+$/, "") || "/";
+  return Object.entries(PAGE_PATHS).find(([, path]) => path === current)?.[0] || "swap";
+}
 function App() {
   const [
     activeMenu,
@@ -113,6 +118,8 @@ function App() {
       assets: "Tokenization | Numen DEX",
       privacy: "Privacy Policy | Numen DEX",
       terms: "Terms of Service | Numen DEX",
+      credits: "Credits & licenses | Numen DEX",
+      contracts: "Smart contracts | Numen DEX",
     };
 
     document.title =
@@ -530,6 +537,8 @@ function App() {
 
   const renderPage =
     () => {
+      if (activeMenu === "contracts") return <ContractsPage onBack={() => handleNavigate("swap")} />;
+      if (activeMenu === "credits") return <CreditsPage onBack={() => handleNavigate("swap")} />;
       /*
        * ========================================
        * LEGAL

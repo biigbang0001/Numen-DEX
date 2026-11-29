@@ -63,6 +63,10 @@ function Footer({
                 Chain ID 32026
               </span>
             </div>
+            <nav className="footer-operator-links" aria-label="Nitopool DEX resources">
+              <a href="/contracts">Smart contracts</a>
+              <a href={LINKS.dexSource} target="_blank" rel="noreferrer">Nitopool DEX source code</a>
+            </nav>
           </section>
 
           <section className="footer-social-section">
@@ -209,6 +213,7 @@ function Footer({
 
           <div className="footer-legal">
             <a href={LINKS.operatorContact}>DEX support</a>
+            <a href="/credits">Credits &amp; licenses</a>
 
             <button
               type="button"

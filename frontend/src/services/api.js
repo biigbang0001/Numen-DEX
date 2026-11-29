@@ -156,10 +156,10 @@ export async function getToken(
 // POOLS
 // ==========================================
 
-export async function getPools() {
+export async function getPools(signal) {
   const result =
     await apiRequest(
-      "/pools"
+      "/pools", { signal }
     );
 
   return Array.isArray(

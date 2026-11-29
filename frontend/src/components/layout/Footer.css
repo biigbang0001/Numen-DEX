@@ -348,8 +348,29 @@
 .footer-legal {
   justify-self: end;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 18px;
+}
+
+.footer-operator-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.footer-operator-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.footer-operator-links a:hover {
+  color: var(--accent);
 }
 
 .footer-legal a,

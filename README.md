@@ -1,6 +1,6 @@
 # Numen DEX
 
-Independent exchange and Asset Studio on Numen mainnet for [numen-dex.nitopool.online](https://numen-dex.nitopool.online). The upstream MIT license is included.
+Nitopool operates this independent exchange and Asset Studio on [Numen mainnet](https://numen-dex.nitopool.online). The [contract directory](https://numen-dex.nitopool.online/contracts) lists deployment addresses and Sourcify verification results. The [credits and licenses](https://numen-dex.nitopool.online/credits) identify the original NumenDEX project and include its MIT License.
 
 ## Contracts and signing
 

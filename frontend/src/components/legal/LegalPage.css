@@ -28,6 +28,22 @@
   pointer-events: none;
 }
 
+.document-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 12px;
+}
+
+.document-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--accent);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+
 .legal-document {
   position: relative;
   z-index: 1;
@@ -137,6 +153,11 @@
 
 .legal-document a:hover {
   text-decoration: underline;
+}
+
+.legal-document .document-links a,
+.contract-document .contract-source {
+  color: color-mix(in srgb, var(--accent) 72%, var(--text));
 }
 
 @media (max-width: 640px) {
