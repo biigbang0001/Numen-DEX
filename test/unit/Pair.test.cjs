@@ -961,9 +961,8 @@ describe("NumenDEXPair", function () {
   // ===========================================================
 
   describe("Protocol fee", function () {
-    it("mints the protocol share to the operator after a swap and a liquidity event", async function () {
+    it("mints the protocol share to the operator after a swap and a liquidity event with the launch settings", async function () {
       const recipient = await factory.PROTOCOL_FEE_RECIPIENT();
-      await factory.setFeeTo(recipient);
       await addLiquidity();
       const amount = ethers.parseEther("100");
       const output = amount * 997n * LIQUIDITY_AMOUNT / (LIQUIDITY_AMOUNT * 1000n + amount * 997n);
@@ -992,6 +991,7 @@ describe("NumenDEXPair", function () {
     it(
       "fee kapalıyken kLast başlangıçta sıfır kalmalı",
       async function () {
+        await factory.setFeeTo(ethers.ZeroAddress);
         await addLiquidity();
 
         expect(

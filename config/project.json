@@ -1,7 +1,7 @@
 {
   "id": "biigbang-numen-dex",
   "chainId": 32026,
-  "operator": "0x0C334edE2931057fe8f14b66E07612da0a7a6574",
+  "operator": "0x33AEF7Ae8c03C9b0FAF9e8368d3BB2Bd6d5AbE86",
   "contracts": {
     "NumenDEXFactory": [
       "$admin"

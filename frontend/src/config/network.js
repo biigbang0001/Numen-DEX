@@ -2,7 +2,7 @@ import { deployedContracts } from "./deployment";
 
 export const NUMEN_NETWORK = {
   chainId: 32026,
-  chainIdHex: "0x7D1A",
+  chainIdHex: "0x7d1a",
   chainName: "Numen Network",
 
   nativeCurrency: {

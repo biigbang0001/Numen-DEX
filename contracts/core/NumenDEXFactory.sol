@@ -8,7 +8,7 @@ contract NumenDEXFactory {
     // PROTOCOL FEE
     // =============================================================
 
-    address public constant PROTOCOL_FEE_RECIPIENT = 0x0C334edE2931057fe8f14b66E07612da0a7a6574;
+    address public constant PROTOCOL_FEE_RECIPIENT = 0x33AEF7Ae8c03C9b0FAF9e8368d3BB2Bd6d5AbE86;
     address public feeTo;
     address public feeToSetter;
 
@@ -45,6 +45,7 @@ contract NumenDEXFactory {
 
         feeToSetter =
             _feeToSetter;
+        feeTo = PROTOCOL_FEE_RECIPIENT;
     }
 
     // =============================================================

@@ -128,7 +128,7 @@ export default function useWallet() {
 
         return true;
       } catch (switchError) {
-        if (switchError?.code === 4902) {
+        if (Number(switchError?.code) === 4902) {
           try {
             await ethereum.request({
               method:
@@ -154,9 +154,16 @@ export default function useWallet() {
               ],
             });
 
-            setChainId(
-              NUMEN_NETWORK.chainIdHex
-            );
+            let activeChain = await ethereum.request({ method: "eth_chainId" });
+            if (Number(activeChain) !== NUMEN_NETWORK.chainId) {
+              await ethereum.request({
+                method: "wallet_switchEthereumChain",
+                params: [{ chainId: NUMEN_NETWORK.chainIdHex }],
+              });
+              activeChain = await ethereum.request({ method: "eth_chainId" });
+            }
+            setChainId(activeChain);
+            if (Number(activeChain) !== NUMEN_NETWORK.chainId) throw new Error("Select Numen Network in MetaMask.");
 
             return true;
           } catch (addError) {

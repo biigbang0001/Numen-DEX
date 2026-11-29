@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Déployer Numen DEX</title>
-<style>body{margin:0;background:#0d131a;color:#edf5f8;font:16px/1.6 system-ui,sans-serif}main{max-width:42rem;margin:8vh auto;padding:1.5rem}h1{line-height:1.2}code{overflow-wrap:anywhere;color:#aee1cf}button{font:inherit;font-weight:600;border:0;border-radius:.5rem;padding:.6em 1em;background:#aee1cf;color:#0d131a;cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:focus-visible{outline:3px solid white;outline-offset:3px}</style>
-<main><h1>Déployer Numen DEX</h1><p>Le portefeuille opérateur signe chaque création de contrat sur Numen Mainnet et paie son gas en NUMN. Garde ce compte disponible pour les douze signatures.</p>
-<p>Compte opérateur<br><code id="account"></code></p><p id="progress" role="status"></p><p id="info"></p>
-<button id="sign" disabled>Signer dans mon portefeuille</button><p id="message" role="alert"></p></main>
+<style>body{margin:0;background:#0d131a;color:#edf5f8;font:16px/1.6 system-ui,sans-serif}main{max-width:42rem;margin:8vh auto;padding:1.5rem}h1{line-height:1.2}code{overflow-wrap:anywhere;color:#aee1cf}button{font:inherit;font-weight:600;border:0;border-radius:.5rem;padding:.6em 1em;background:#aee1cf;color:#0d131a;cursor:pointer}button:disabled{opacity:.6;cursor:wait}button:focus-visible{outline:3px solid white;outline-offset:3px}#info{overflow-wrap:anywhere}</style>
+<main><h1>Déployer Numen DEX</h1><p>Confirme chaque création dans MetaMask sur Numen Mainnet. Ce compte paie le gas en NUMN et reçoit les parts de liquidité générées par les frais de protocole.</p>
+<p>Compte MetaMask d’administration et de réception des frais<br><code id="account"></code></p><p id="progress" role="status"></p><p id="info"></p>
+<button id="sign" disabled>Signer avec MetaMask</button><p id="message" role="alert"></p></main>
 <script src="/wallet.js"></script></html>

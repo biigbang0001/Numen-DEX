@@ -16,8 +16,9 @@ module.exports = async function ({ deployments, ethers, getNamedAccounts, networ
   }
   const factory = await ethers.getContractAt("NumenDEXFactory", addresses.NumenDEXFactory);
   const router = await ethers.getContractAt("NumenDEXRouter", addresses.NumenDEXRouter);
+  const recipient = ethers.getAddress(project.operator);
   if (await factory.feeToSetter() !== ethers.getAddress(admin) ||
-      await factory.PROTOCOL_FEE_RECIPIENT() !== ethers.getAddress(project.operator) ||
+      await factory.PROTOCOL_FEE_RECIPIENT() !== recipient || await factory.feeTo() !== recipient ||
       await router.factory() !== addresses.NumenDEXFactory) {
     throw new Error("Unexpected Numen DEX configuration.");
   }

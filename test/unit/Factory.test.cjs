@@ -82,12 +82,12 @@ describe("NumenDEXFactory", function () {
     );
 
     it(
-      "başlangıçta feeTo zero address olmalı",
+      "activates protocol fees for the configured recipient at deployment",
       async function () {
         expect(
           await factory.feeTo()
         ).to.equal(
-          ethers.ZeroAddress
+          await factory.PROTOCOL_FEE_RECIPIENT()
         );
       }
     );
@@ -395,7 +395,7 @@ describe("NumenDEXFactory", function () {
   describe("Fee management", function () {
     it("restricts active fees to the project recipient and lets the admin switch them off", async function () {
       const recipient = await factory.PROTOCOL_FEE_RECIPIENT();
-      expect(recipient).to.equal("0x0C334edE2931057fe8f14b66E07612da0a7a6574");
+      expect(recipient).to.equal("0x33AEF7Ae8c03C9b0FAF9e8368d3BB2Bd6d5AbE86");
       await expect(factory.setFeeTo(user.address)).to.be.revertedWith("NumenDEX: INVALID_FEE_RECIPIENT");
       await factory.setFeeTo(recipient);
       expect(await factory.feeTo()).to.equal(recipient);

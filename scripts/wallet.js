@@ -8,8 +8,10 @@ async function refresh(prepare = false) {
   state = current;
   field("account").textContent = current.operator;
   field("progress").textContent = current.completed + " / " + current.total + " contrats confirmés";
-  field("info").textContent = current.tx ? current.name + " · coût estimé " + current.estimatedCost + " NUMN · " + current.address : current.message;
-  field("sign").textContent = current.activationError ? "Réessayer la publication" : "Signer dans mon portefeuille";
+  field("info").textContent = current.tx ? current.name + " · coût estimé " + current.estimatedCost +
+    " NUMN. Adresse prévue du contrat " + current.address : current.message;
+  field("sign").textContent = current.needsFunding ? "En attente de NUMN" :
+    current.activationError ? "Réessayer la publication" : "Signer avec MetaMask";
   field("sign").disabled = signing || (!current.tx && !current.activationError);
   field("sign").hidden = Boolean(current.done);
 }
@@ -26,8 +28,10 @@ field("sign").onclick = async () => {
     }
     const wallet = window.ethereum;
     if (!wallet) throw new Error("Ouvre cette page dans le navigateur où ton portefeuille EVM est installé.");
-    const [account] = await wallet.request({ method: "eth_requestAccounts" });
-    if (account?.toLowerCase() !== state.operator.toLowerCase()) throw new Error("Sélectionne le compte opérateur indiqué.");
+    const accounts = await wallet.request({ method: "eth_requestAccounts" });
+    if (!accounts.some((address) => address.toLowerCase() === state.operator.toLowerCase())) {
+      throw new Error("Dans MetaMask, autorise le compte d’administration affiché sur cette page.");
+    }
     if (Number(await wallet.request({ method: "eth_chainId" })) !== state.chainId) {
       try {
         await wallet.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x7d1a" }] });
@@ -36,11 +40,15 @@ field("sign").onclick = async () => {
         await wallet.request({ method: "wallet_addEthereumChain", params: [{ chainId: "0x7d1a", chainName: "Numen Network",
           nativeCurrency: { name: "Numen", symbol: "NUMN", decimals: 18 }, rpcUrls: ["https://rpc.numen-network.org"],
           blockExplorerUrls: ["https://explorer.numen-network.org"] }] });
+        if (Number(await wallet.request({ method: "eth_chainId" })) !== state.chainId) {
+          await wallet.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x7d1a" }] });
+        }
       }
     }
     if (Number(await wallet.request({ method: "eth_chainId" })) !== state.chainId) throw new Error("Sélectionne Numen Mainnet.");
     await refresh(true);
     if (!state.tx) return;
+    if (Number(await wallet.request({ method: "eth_chainId" })) !== state.chainId) throw new Error("Sélectionne Numen Mainnet.");
     const name = state.name;
     const hash = await wallet.request({ method: "eth_sendTransaction", params: [state.tx] });
     localStorage.setItem("numen-dex-deployment-receipt", JSON.stringify({ name, hash }));

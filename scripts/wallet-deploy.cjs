@@ -48,9 +48,14 @@ async function estimate() {
 }
 
 function openSession() {
-  if (!fs.existsSync(sessionFile)) return { project: project.id, chainId: project.chainId, operator: owner, hashes: {} };
+  const fresh = { project: project.id, chainId: project.chainId, operator: owner, hashes: {} };
+  if (!fs.existsSync(sessionFile)) return fresh;
   const s = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
-  if (s.operator !== owner || s.project !== project.id || s.chainId !== project.chainId) throw new Error("Unexpected operator session.");
+  if (s.project !== project.id || s.chainId !== project.chainId) throw new Error("Unexpected deployment session.");
+  if (s.operator !== owner) {
+    if (s.hashes && !Object.keys(s.hashes).length && !s.pending && !s.published) return fresh;
+    throw new Error("The existing signed session belongs to another operator.");
+  }
   return { project: s.project, chainId: s.chainId, operator: s.operator, hashes: s.hashes || {}, pending: s.pending, published: s.published };
 }
 
@@ -135,23 +140,32 @@ async function serve() {
         candidate = null;
       }
       if (await rpc.getTransactionCount(owner, "pending") > nonce) return waiting(index, "Waiting for this wallet's pending transaction.");
-      const tx = { from: owner, nonce: quantity(nonce), value: "0x0", data };
-      const [price, rawGas] = await Promise.all([rpc.send("eth_gasPrice", []), rpc.send("eth_estimateGas", [{ from: owner, data }])]);
+      const tx = { from: owner, chainId: quantity(project.chainId), nonce: quantity(nonce), value: "0x0", data };
+      const [price, rawGas, balance] = await Promise.all([
+        rpc.send("eth_gasPrice", []), rpc.send("eth_estimateGas", [{ from: owner, data }]), rpc.getBalance(owner, head.number),
+      ]);
       const gas = BigInt(rawGas);
       if (gas > head.gasLimit) throw new Error("Gas estimate exceeds the block limit for " + name);
       const limit = (gas * 115n + 99n) / 100n;
+      const gasLimit = limit < head.gasLimit ? limit : head.gasLimit;
+      const required = gasLimit * BigInt(price);
+      if (balance < required) {
+        return { completed: index, name, needsFunding: true, message: "Solde de l’opérateur sur Numen : " +
+          ethers.formatEther(balance) + " NUMN. Pour signer " + name + ", le solde doit couvrir le plafond de gas de " +
+          ethers.formatEther(required) + " NUMN. Alimente l’adresse MetaMask affichée sur le réseau Numen." };
+      }
       if (prepare && !candidate) {
         session.pending = { name, nonce, startBlock: head.number, dataHash: ethers.keccak256(data) };
         save(sessionFile, session);
       }
       return { completed: index, name, address: ethers.getCreateAddress({ from: owner, nonce }), estimatedCost: ethers.formatEther(gas * BigInt(price)),
-        tx: { ...tx, gas: quantity(limit < head.gasLimit ? limit : head.gasLimit), gasPrice: price } };
+        tx: { ...tx, gas: quantity(gasLimit), gasPrice: price } };
     }
     if (finalized.number < lastBlock) return waiting(recipes.length, "Waiting for Numen finality.");
     const factory = new ethers.Contract(contracts.NumenDEXFactory, ["function feeToSetter() view returns(address)", "function feeTo() view returns(address)", "function PROTOCOL_FEE_RECIPIENT() view returns(address)"], rpc);
     const router = new ethers.Contract(contracts.NumenDEXRouter, ["function factory() view returns(address)"], rpc);
     const [admin, recipient, feeTo, factoryAddress] = await Promise.all([factory.feeToSetter(), factory.PROTOCOL_FEE_RECIPIENT(), factory.feeTo(), router.factory()]);
-    if (admin !== owner || recipient !== owner || ![ethers.ZeroAddress, owner].includes(feeTo) || factoryAddress !== contracts.NumenDEXFactory) throw new Error("Unexpected exchange configuration.");
+    if (admin !== owner || recipient !== owner || feeTo !== owner || factoryAddress !== contracts.NumenDEXFactory) throw new Error("Unexpected exchange configuration.");
     const manifest = { project: project.id, chainId: project.chainId, operator: owner, contracts, startBlock, transactions: { ...session.hashes } };
     (await import("../config/deployment.mjs")).validateDeployment(manifest);
     save(output, manifest);
