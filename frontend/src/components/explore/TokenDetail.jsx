@@ -1,3 +1,5 @@
+import { formatSwapAmount, normalizeSwap, poolToken } from "../../services/swapHistory";
+import { AssetLogo } from "../common/AssetLogo";
 import { PoolFeeRate } from "../common/SwapFees";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -58,19 +60,6 @@ function percent(value) {
   return `${sign}${parsed.toFixed(2)}%`;
 }
 
-function amount(value) {
-  const parsed = finiteNumber(value);
-  if (parsed === null) return "—";
-  if (parsed === 0) return "0";
-  if (Math.abs(parsed) < 0.000001) {
-    return parsed < 0 ? "-<0.000001" : "<0.000001";
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 6,
-  }).format(parsed);
-}
-
 function shortAddress(value) {
   if (!value) return "—";
   const text = String(value);
@@ -107,22 +96,6 @@ function poolAddress(pool) {
   return pool?.pairAddress || pool?.poolAddress || pool?.address || "";
 }
 
-function poolToken(pool, side) {
-  const nested = pool?.[side];
-
-  return {
-    address: String(
-      nested?.address ||
-        pool?.[`${side}Address`] ||
-        ""
-    ).toLowerCase(),
-    symbol:
-      nested?.symbol ||
-      pool?.[`${side}Symbol`] ||
-      "TOKEN",
-  };
-}
-
 function poolSymbols(pool) {
   return `${poolToken(pool, "token0").symbol} / ${poolToken(pool, "token1").symbol}`;
 }
@@ -135,32 +108,10 @@ function extractSwaps(response) {
   return [];
 }
 
-function normalizeSwap(swap, pool) {
-  const token0 = poolToken(pool, "token0");
-  const token1 = poolToken(pool, "token1");
-
-  const amount0In = finiteNumber(swap?.amount0In) || 0;
-  const amount0Out = finiteNumber(swap?.amount0Out) || 0;
-  const amount1In = finiteNumber(swap?.amount1In) || 0;
-  const amount1Out = finiteNumber(swap?.amount1Out) || 0;
-
-  return {
-    id: `${swap?.txHash || "swap"}-${swap?.logIndex ?? swap?.blockNumber ?? 0}`,
-    timestamp: swap?.blockTimestamp || swap?.timestamp || null,
-    usd: swap?.usd ?? swap?.amountUsd ?? swap?.valueUsd ?? null,
-    token0,
-    token1,
-    amount0: amount0In > 0 ? amount0In : amount0Out > 0 ? -amount0Out : 0,
-    amount1: amount1In > 0 ? amount1In : amount1Out > 0 ? -amount1Out : 0,
-    wallet: swap?.sender || swap?.to || swap?.wallet || "",
-    txHash: swap?.txHash || "",
-  };
-}
-
-function TokenMark({ symbol }) {
+function TokenMark({ symbol, address }) {
   return (
     <span className="token-detail-mark">
-      {String(symbol || "?").slice(0, 1).toUpperCase()}
+      <AssetLogo address={address} symbol={symbol} />
     </span>
   );
 }
@@ -423,7 +374,7 @@ export default function TokenDetail({
 
       <header className="token-detail-header">
         <div className="token-detail-identity">
-          <TokenMark symbol={symbol} />
+          <TokenMark address={address} symbol={symbol} />
           <div>
             <div className="token-detail-title-row">
               <h1>{name}</h1>
@@ -594,7 +545,7 @@ export default function TokenDetail({
                   <th className="numeric">USD</th>
                   <th className="numeric">Token 0</th>
                   <th className="numeric">Token 1</th>
-                  <th>Wallet</th>
+                  <th>Recipient</th>
                 </tr>
               </thead>
               <tbody>
@@ -602,16 +553,16 @@ export default function TokenDetail({
                   <tr key={swap.id}>
                     <td>{formatTime(swap.timestamp)}</td>
                     <td>
-                      Swap {swap.token0.symbol} for {swap.token1.symbol}
+                      Swap {swap.tokenIn && swap.tokenOut && `${swap.tokenIn} for ${swap.tokenOut}`}
                     </td>
                     <td className="numeric">{compactUsd(swap.usd)}</td>
-                    <td className="numeric">
-                      {amount(swap.amount0)} {swap.token0.symbol}
+                    <td className="numeric" title={swap.token0.amount}>
+                      {formatSwapAmount(swap.token0.amount)} {swap.token0.symbol}
                     </td>
-                    <td className="numeric">
-                      {amount(swap.amount1)} {swap.token1.symbol}
+                    <td className="numeric" title={swap.token1.amount}>
+                      {formatSwapAmount(swap.token1.amount)} {swap.token1.symbol}
                     </td>
-                    <td className="mono">{shortAddress(swap.wallet)}</td>
+                    <td className="mono" title={swap.recipient}>{shortAddress(swap.recipient)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -655,8 +606,8 @@ export default function TokenDetail({
                       <td>
                         <div className="token-detail-pool-name">
                           <span className="token-detail-pair-icons">
-                            <TokenMark symbol={poolToken(pool, "token0").symbol} />
-                            <TokenMark symbol={poolToken(pool, "token1").symbol} />
+                            <TokenMark {...poolToken(pool, "token0")} />
+                            <TokenMark {...poolToken(pool, "token1")} />
                           </span>
                           <span>
                             <strong>{poolSymbols(pool)}</strong>

@@ -1,3 +1,4 @@
+import { AssetLogoEditor } from "./AssetLogoEditor";
 import {
   useMemo,
   useState,
@@ -77,6 +78,7 @@ const createInitialForm = (
   customRepresentation: "",
 
   metadataURI: "",
+  dexLogo: null,
 
   properties: [],
 
@@ -137,6 +139,7 @@ function AssetStudioPage({
     create: createAsset,
     resetCreation,
   } = useAssetCreation();
+  const [logoEditorOpen, setLogoEditorOpen] = useState(false);
 
   const [
     step,
@@ -923,21 +926,26 @@ function AssetStudioPage({
           </button>
 
           <div className="asset-studio-topbar-actions">
-            <button
+            {!logoEditorOpen && <button type="button" className="asset-studio-reset-button" disabled={creating} onClick={() => setLogoEditorOpen(true)}>Manage logo</button>}
+            {!logoEditorOpen && <button
               type="button"
               className="asset-studio-reset-button"
+              disabled={creating}
               onClick={
                 handleReset
               }
             >
               ↶ Reset
-            </button>
+            </button>}
 
             {renderWalletStatus()}
           </div>
         </div>
 
-        <div className="asset-studio-workspace">
+        {logoEditorOpen ? (
+          <AssetLogoEditor initialAddress={creationResult?.assetAddress} initialLogo={creationResult ? form.dexLogo : null}
+            account={account} isNumenNetwork={isNumenNetwork} onConnect={onConnect} onSwitchNetwork={onSwitchNetwork} onClose={() => setLogoEditorOpen(false)} />
+        ) : <div className="asset-studio-workspace">
           <aside className="asset-studio-steps">
             {STEPS.map(
               (
@@ -1087,6 +1095,7 @@ function AssetStudioPage({
                   )}
                 </div>
 
+                {creationResult.logoVersion && <p>DEX logo published.</p>}
                 {creationResult.warnings?.map((warning) => (
                   <div className="asset-studio-message" key={warning}>{warning}</div>
                 ))}
@@ -1129,7 +1138,7 @@ function AssetStudioPage({
                   type="button"
                   className="asset-studio-primary-button"
                   onClick={handleCreateAsset}
-                  disabled={creating || !account || !isNumenNetwork}
+                  disabled={creating || Boolean(creationResult) || !account || !isNumenNetwork}
                   title={
                     !account
                       ? "Connect your wallet first."
@@ -1143,7 +1152,7 @@ function AssetStudioPage({
               )}
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

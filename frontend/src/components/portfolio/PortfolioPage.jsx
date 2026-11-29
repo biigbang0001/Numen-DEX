@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { useEffect, useMemo, useState } from "react";
 import { getPools, getTokens } from "../../services/api";
 import { getTokenBalance } from "../../services/balance";
@@ -124,10 +125,10 @@ function SortableHeader({
   );
 }
 
-function TokenMark({ symbol }) {
+function TokenMark({ symbol, address }) {
   return (
     <span className="portfolio-token-mark">
-      {String(symbol || "?").slice(0, 1).toUpperCase()}
+      <AssetLogo address={address} symbol={symbol} />
     </span>
   );
 }
@@ -521,7 +522,7 @@ export default function PortfolioPage({
                       <tr key={addressOf(token)}>
                         <td>
                           <div className="portfolio-token-cell">
-                            <TokenMark symbol={symbolOf(token)} />
+                            <TokenMark address={addressOf(token)} symbol={symbolOf(token)} />
                             <span>
                               <strong>{nameOf(token)}</strong>
                               <small>{symbolOf(token)}</small>
@@ -574,8 +575,8 @@ export default function PortfolioPage({
                       }
                     >
                       <div className="portfolio-pair-mark">
-                        <TokenMark symbol={position?.token0?.symbol} />
-                        <TokenMark symbol={position?.token1?.symbol} />
+                        <TokenMark address={position?.token0?.address} symbol={position?.token0?.symbol} />
+                        <TokenMark address={position?.token1?.address} symbol={position?.token1?.symbol} />
                       </div>
                       <span>
                         <strong>
@@ -716,7 +717,7 @@ export default function PortfolioPage({
                     <tr key={addressOf(token)}>
                       <td>
                         <div className="portfolio-token-cell">
-                          <TokenMark symbol={symbolOf(token)} />
+                          <TokenMark address={addressOf(token)} symbol={symbolOf(token)} />
                           <span>
                             <strong>{nameOf(token)}</strong>
                             <small>{symbolOf(token)}</small>
@@ -867,8 +868,8 @@ export default function PortfolioPage({
                     <td>
                       <div className="portfolio-token-cell">
                         <div className="portfolio-pair-mark">
-                          <TokenMark symbol={position?.token0?.symbol} />
-                          <TokenMark symbol={position?.token1?.symbol} />
+                          <TokenMark address={position?.token0?.address} symbol={position?.token0?.symbol} />
+                          <TokenMark address={position?.token1?.address} symbol={position?.token1?.symbol} />
                         </div>
                         <span>
                           <strong>

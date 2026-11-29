@@ -1,0 +1,33 @@
+.selector-holding {
+  min-width: 0;
+  max-width: 46%;
+  margin-inline-start: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.token-row-end {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+  max-width: 48%;
+  gap: 4px;
+}
+
+.token-row-end .selector-holding {
+  max-width: 100%;
+}
+
+.token-row:disabled:has(.selector-holding) {
+  opacity: 1;
+}
+
+.token-row:disabled .token-row-left {
+  opacity: 0.65;
+}

@@ -1,3 +1,4 @@
+import { publishLogo } from "../services/assetLogo";
 import { useState } from "react";
 import { ethers } from "ethers";
 import { createAssetContract } from "../services/assetFactory";
@@ -45,7 +46,16 @@ export default function useAssetCreation() {
 
       setCreationStage("Reading Registry record...");
       const registryRecord = await getAssetRecord({ provider, assetId: base.assetId });
-      const result = { ...base, properties, object, binding, registryRecord, warnings };
+      let logoVersion = null;
+      if (form.dexLogo) {
+        setCreationStage("Publishing DEX logo. Confirm the message in your wallet.");
+        try {
+          logoVersion = await publishLogo(base.assetAddress, account, form.dexLogo, true);
+        } catch (e) {
+          warnings.push("Asset created. Use Manage logo to retry publication. " + (e.shortMessage || e.message));
+        }
+      }
+      const result = { ...base, properties, object, binding, registryRecord, logoVersion, warnings };
       setCreationResult(result); setCreationStage("Asset created successfully.");
       return result;
     } catch (error) {

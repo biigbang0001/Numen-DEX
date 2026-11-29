@@ -1,3 +1,4 @@
+import { AssetLogoProvider } from "./components/common/AssetLogo";
 import {
   useEffect,
   useState,
@@ -1045,4 +1046,6 @@ function App() {
   );
 }
 
-export default App;
+export default function NumenApp() {
+  return <AssetLogoProvider><App /></AssetLogoProvider>;
+}

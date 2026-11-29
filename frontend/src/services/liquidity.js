@@ -1,3 +1,4 @@
+import sendEstimatedTransaction from "./sendEstimatedTransaction";
 import {
   BrowserProvider,
   Contract,
@@ -31,29 +32,6 @@ const PAIR_ABI = [
 const ROUTER_ABI = [
   "function addLiquidity(address tokenA, address tokenB, uint256 amountADesired, uint256 amountBDesired, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB, uint256 liquidity)",
 ];
-
-// ========================================
-// GAS LIMITS
-// ========================================
-
-const LIQUIDITY_APPROVE_GAS_LIMIT =
-  250_000n;
-
-/*
- * Mainnet tests showed that addLiquidity
- * uses roughly 1.9M gas.
- *
- * Numen RPC currently returns unrealistically
- * high estimateGas values for some EVM contract
- * interactions, so we intentionally use a
- * manual gas limit.
- *
- * 2.5M gives us a reasonable safety margin
- * without showing the previous 4M / 2 NUMN
- * maximum fee in MetaMask.
- */
-const ADD_LIQUIDITY_GAS_LIMIT =
-  2_500_000n;
 
 const ZERO_ADDRESS =
   "0x0000000000000000000000000000000000000000";
@@ -517,15 +495,9 @@ export async function approveLiquidityToken({
   const approvalAmount = BigInt(String(amountRaw));
   if (approvalAmount <= 0n) throw new Error("Invalid approval amount");
 
-  const transaction =
-    await token.approve(
-      CONTRACT_ADDRESSES.ROUTER,
-      approvalAmount,
-      {
-        gasLimit:
-          LIQUIDITY_APPROVE_GAS_LIMIT,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    token.approve, [CONTRACT_ADDRESSES.ROUTER, approvalAmount], signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -536,8 +508,7 @@ export async function approveLiquidityToken({
 
     receipt,
 
-    gasLimit:
-      LIQUIDITY_APPROVE_GAS_LIMIT,
+    gasLimit: transaction.gasLimit,
   };
 }
 
@@ -647,26 +618,11 @@ export async function addLiquidity({
       signer
     );
 
-  const transaction =
-    await router.addLiquidity(
-      tokenA.address,
-      tokenB.address,
-
-      amountADesired,
-      amountBDesired,
-
-      amountAMin,
-      amountBMin,
-
-      liquidityRecipient,
-
-      deadline,
-
-      {
-        gasLimit:
-          ADD_LIQUIDITY_GAS_LIMIT,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    router.addLiquidity,
+    [tokenA.address, tokenB.address, amountADesired, amountBDesired, amountAMin, amountBMin, liquidityRecipient, deadline],
+    signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -700,8 +656,7 @@ export async function addLiquidity({
 
     deadline,
 
-    gasLimit:
-      ADD_LIQUIDITY_GAS_LIMIT,
+    gasLimit: transaction.gasLimit,
   };
 }
 

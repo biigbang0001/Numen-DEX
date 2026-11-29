@@ -8,7 +8,7 @@ import {
 } from "ethers";
 
 import { CONTRACT_ADDRESSES, NUMEN_NETWORK } from "../config/network";
-import sendPoolCreation from "./sendPoolCreation";
+import sendEstimatedTransaction from "./sendEstimatedTransaction";
 
 const NUMEN_CHAIN_ID = NUMEN_NETWORK.chainId;
 const NUMEN_RPC_URL = NUMEN_NETWORK.rpcUrls[0];
@@ -234,7 +234,7 @@ export async function createPool({
   const existingPair = await getExistingPair(validated);
   if (existingPair) return existing(existingPair);
 
-  const { signer, account, provider } = await getWalletContext();
+  const { signer, account } = await getWalletContext();
   const factory = new Contract(FACTORY_ADDRESS, FACTORY_ABI, signer);
   const before = await factory.getPair(...args);
   if (before !== ZeroAddress) return existing(before, account);
@@ -242,7 +242,7 @@ export async function createPool({
   let transaction;
   let receipt;
   try {
-    transaction = await sendPoolCreation(factory, args, account, provider);
+    transaction = await sendEstimatedTransaction(factory.createPair, args, signer);
     receipt = await transaction.wait();
   } catch (error) {
     // Another wallet may create the pair during estimation or before this transaction is included.

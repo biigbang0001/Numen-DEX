@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { useSwapFees } from "../../hooks/useSwapFees";
 import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolDetail.css";
@@ -152,18 +153,10 @@ function formatDate(
 // ==========================================
 
 function TokenIcon({
+  address,
   symbol,
   second = false,
 }) {
-  const letter =
-    String(
-      symbol || "?"
-    )
-      .trim()
-      .charAt(0)
-      .toUpperCase() ||
-    "?";
-
   return (
     <div
       className={
@@ -172,7 +165,7 @@ function TokenIcon({
           : "pool-detail-token-icon"
       }
     >
-      {letter}
+      <AssetLogo address={address} symbol={symbol} />
     </div>
   );
 }
@@ -875,12 +868,14 @@ function PoolDetail({
         <div className="pool-detail-title-area">
           <div className="pool-detail-token-icons">
             <TokenIcon
+              address={token0.address}
               symbol={
                 token0.symbol
               }
             />
 
             <TokenIcon
+              address={token1.address}
               symbol={
                 token1.symbol
               }
@@ -1348,6 +1343,7 @@ function PoolDetail({
             <div className="pool-detail-link-row">
               <div className="pool-detail-link-token">
                 <TokenIcon
+                  address={token0.address}
                   symbol={
                     token0.symbol
                   }
@@ -1370,6 +1366,7 @@ function PoolDetail({
             <div className="pool-detail-link-row">
               <div className="pool-detail-link-token">
                 <TokenIcon
+                  address={token1.address}
                   symbol={
                     token1.symbol
                   }

@@ -119,7 +119,7 @@ app.use(
 
       return callback(null, false);
     },
-    methods: ["GET", "OPTIONS"],
+    methods: ["GET", "PUT", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Accept"],
     maxAge: 86400,
   })
@@ -264,6 +264,8 @@ connectDatabase();
 // 7. HEALTH
 // GET /api/health
 // ======================================================
+
+app.use("/api/asset-logos", require("./routes/assetLogos")());
 
 app.get("/api/health", (req, res) => {
   const ready = mongoose.connection.readyState === 1;

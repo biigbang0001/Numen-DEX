@@ -1,3 +1,4 @@
+import sendEstimatedTransaction from "../../services/sendEstimatedTransaction";
 import {
   BrowserProvider,
   Contract,
@@ -6,7 +7,7 @@ import {
 import {
   CONTRACT_ADDRESSES,
   NUMEN_NETWORK,
-} from "../config/network";
+} from "../../config/network";
 
 // ========================================
 // ABIs
@@ -25,26 +26,6 @@ const PAIR_ABI = [
 const ROUTER_ABI = [
   "function removeLiquidity(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB)",
 ];
-
-// ========================================
-// GAS LIMITS
-// ========================================
-
-const LP_APPROVE_GAS_LIMIT =
-  250_000n;
-
-/*
- * Previous Numen mainnet remove-liquidity
- * testing consumed roughly 421k gas.
- *
- * Numen RPC can return unrealistic
- * estimateGas values for EVM calls.
- *
- * 750k gives us a generous safety margin
- * without using the RPC estimate directly.
- */
-const REMOVE_LIQUIDITY_GAS_LIMIT =
-  750_000n;
 
 // ========================================
 // HELPERS
@@ -518,15 +499,9 @@ export async function approveLpToken({
   const approvalAmount = BigInt(String(amountRaw));
   if (approvalAmount <= 0n) throw new Error("Invalid approval amount");
 
-  const transaction =
-    await pair.approve(
-      CONTRACT_ADDRESSES.ROUTER,
-      approvalAmount,
-      {
-        gasLimit:
-          LP_APPROVE_GAS_LIMIT,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    pair.approve, [CONTRACT_ADDRESSES.ROUTER, approvalAmount], signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -537,8 +512,7 @@ export async function approveLpToken({
 
     receipt,
 
-    gasLimit:
-      LP_APPROVE_GAS_LIMIT,
+    gasLimit: transaction.gasLimit,
   };
 }
 
@@ -753,25 +727,11 @@ export async function removeLiquidity({
       signer
     );
 
-  const transaction =
-    await router.removeLiquidity(
-      tokenA,
-      tokenB,
-
-      liquidityRaw,
-
-      routerAmountAMin,
-      routerAmountBMin,
-
-      liquidityRecipient,
-
-      deadline,
-
-      {
-        gasLimit:
-          REMOVE_LIQUIDITY_GAS_LIMIT,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    router.removeLiquidity,
+    [tokenA, tokenB, liquidityRaw, routerAmountAMin, routerAmountBMin, liquidityRecipient, deadline],
+    signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -801,8 +761,7 @@ export async function removeLiquidity({
 
     deadline,
 
-    gasLimit:
-      REMOVE_LIQUIDITY_GAS_LIMIT,
+    gasLimit: transaction.gasLimit,
   };
 }
 

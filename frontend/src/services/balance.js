@@ -247,9 +247,10 @@ export async function getNativeBalance(
       ],
     });
 
-  return BigInt(
-    result || "0x0"
-  );
+  if (typeof result !== "string" || !/^0x[0-9a-f]+$/i.test(result)) {
+    throw new Error("Numen returned no balance for this token.");
+  }
+  return BigInt(result);
 }
 
 export async function getErc20Balance(
@@ -292,9 +293,10 @@ export async function getErc20Balance(
       ],
     });
 
-  return BigInt(
-    result || "0x0"
-  );
+  if (typeof result !== "string" || !/^0x[0-9a-f]+$/i.test(result)) {
+    throw new Error("Numen returned no balance for this token.");
+  }
+  return BigInt(result);
 }
 
 export async function getTokenBalance({

@@ -1,3 +1,5 @@
+import { AssetLogo } from "../common/AssetLogo";
+import useTokens from "../../hooks/useTokens";
 import { PoolFeeRate } from "../common/SwapFees";
 import {
   useEffect,
@@ -17,35 +19,6 @@ import TokenSelectorModal from "./TokenSelectorModal";
 import { DEFAULT_TOKEN } from "../../config/network";
 import { getNumenTransactionExplorerUrl } from "../../utils/numenAddress";
 
-const KNOWN_TOKENS = [DEFAULT_TOKEN];
-
-function shortAddress(address) {
-  if (!address) {
-    return "";
-  }
-
-  return `${address.slice(
-    0,
-    8
-  )}...${address.slice(-6)}`;
-}
-
-function getTokenByAddress(
-  address
-) {
-  if (!address) {
-    return null;
-  }
-
-  return (
-    KNOWN_TOKENS.find(
-      (token) =>
-        token.address.toLowerCase() ===
-        address.toLowerCase()
-    ) || null
-  );
-}
-
 function TokenLogo({
   token,
 }) {
@@ -59,9 +32,7 @@ function TokenLogo({
 
   return (
     <span className="create-pool-token-logo">
-      {token.symbol
-        .slice(0, 1)
-        .toUpperCase()}
+      <AssetLogo token={token} />
     </span>
   );
 }
@@ -120,6 +91,8 @@ function CreatePoolPage({
   onAddLiquidity,
   onPoolCreated,
 }) {
+  const { tokens } = useTokens();
+  const knownTokens = useMemo(() => [DEFAULT_TOKEN, ...tokens.filter((t) => t.address.toLowerCase() !== DEFAULT_TOKEN.address.toLowerCase())], [tokens]);
   const [
     step,
     setStep,
@@ -1078,9 +1051,8 @@ function CreatePoolPage({
 
       {selectorSide && (
         <TokenSelectorModal
-          tokens={
-            KNOWN_TOKENS
-          }
+          tokens={knownTokens}
+          account={isNumenNetwork ? account : ""}
           selectedAddress={
             selectorSide === "A"
               ? tokenA?.address

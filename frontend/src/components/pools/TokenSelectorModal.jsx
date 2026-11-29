@@ -1,3 +1,8 @@
+import { createPortal } from "react-dom";
+import { AssetLogo } from "../common/AssetLogo";
+import TokenHolding from "../common/TokenHolding";
+import useTokenHoldings from "../../hooks/useTokenHoldings";
+import { sortByHoldings } from "../../services/tokenHoldings";
 import {
   useEffect,
   useMemo,
@@ -49,20 +54,13 @@ function shortAddress(address) {
   )}...${address.slice(-6)}`;
 }
 
-function TokenIcon({
-  symbol,
-}) {
-  return (
-    <span className="token-selector-icon">
-      {(symbol || "?")
-        .slice(0, 1)
-        .toUpperCase()}
-    </span>
-  );
+function TokenIcon({ token }) {
+  return <span className="token-selector-icon"><AssetLogo token={token} /></span>;
 }
 
 function TokenSelectorModal({
   tokens = [],
+  account,
   selectedAddress,
   excludedAddress,
   onSelect,
@@ -243,6 +241,9 @@ function TokenSelectorModal({
     ]
   );
 
+  const choices = useMemo(() => importedToken ? [...tokens, importedToken] : tokens, [tokens, importedToken]);
+  const balances = useTokenHoldings(choices, account);
+
   const filteredTokens =
     useMemo(
       () => {
@@ -312,7 +313,7 @@ function TokenSelectorModal({
       );
     };
 
-  return (
+  return createPortal(
     <div
       className="token-selector-overlay"
       onMouseDown={(
@@ -399,7 +400,7 @@ function TokenSelectorModal({
               </div>
 
               <div className="token-selector-list">
-                {filteredTokens.map(
+                {sortByHoldings(filteredTokens, balances).map(
                   (
                     token
                   ) => {
@@ -437,11 +438,7 @@ function TokenSelectorModal({
                           )
                         }
                       >
-                        <TokenIcon
-                          symbol={
-                            token.symbol
-                          }
-                        />
+                        <TokenIcon token={token} />
 
                         <div className="token-selector-token-info">
                           <div>
@@ -477,7 +474,8 @@ function TokenSelectorModal({
                           </code>
                         </div>
 
-                        <span className="token-selector-row-arrow">
+                        {account && <TokenHolding token={token} raw={balances?.get(token.address.toLowerCase())} />}
+                      <span className="token-selector-row-arrow">
                           ›
                         </span>
                       </button>
@@ -525,11 +523,7 @@ function TokenSelectorModal({
                     )
                   }
                 >
-                  <TokenIcon
-                    symbol={
-                      importedToken.symbol
-                    }
-                  />
+                  <TokenIcon token={importedToken} />
 
                   <div className="token-selector-token-info">
                     <div>
@@ -555,6 +549,7 @@ function TokenSelectorModal({
                     </code>
                   </div>
 
+                  {account && <TokenHolding token={importedToken} raw={balances?.get(importedToken.address.toLowerCase())} />}
                   <span className="token-selector-row-arrow">
                     ›
                   </span>
@@ -598,7 +593,8 @@ function TokenSelectorModal({
           </strong>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

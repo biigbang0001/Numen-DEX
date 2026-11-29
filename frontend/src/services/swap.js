@@ -1,3 +1,4 @@
+import sendEstimatedTransaction from "./sendEstimatedTransaction";
 import {
   BrowserProvider,
   Contract,
@@ -17,28 +18,6 @@ const ROUTER_ABI = [
   "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
   "function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
 ];
-
-/*
- * Numen RPC currently returns unrealistically
- * high gas estimates for some contract calls.
- *
- * Because of that, NumenDEX does not rely on
- * automatic estimateGas for swap execution.
- *
- * Observed single-hop swaps have used roughly
- * 408k-409k gas.
- *
- * We therefore use explicit limits with a
- * reasonable safety margin.
- */
-export const APPROVE_GAS_LIMIT =
-  250_000n;
-
-export const SINGLE_HOP_SWAP_GAS_LIMIT =
-  650_000n;
-
-export const MULTI_HOP_SWAP_GAS_LIMIT =
-  900_000n;
 
 function getEthereum() {
   if (
@@ -113,39 +92,6 @@ function normalizePath(
   }
 
   return normalized;
-}
-
-function getSwapGasLimit(
-  path
-) {
-  /*
-   * 2 tokens:
-   *
-   * TOKEN A -> TOKEN B
-   *
-   * One liquidity pool / one hop.
-   */
-  if (
-    path.length === 2
-  ) {
-    return (
-      SINGLE_HOP_SWAP_GAS_LIMIT
-    );
-  }
-
-  /*
-   * 3+ tokens:
-   *
-   * Example:
-   *
-   * NDEX -> TEST -> NUMN
-   *
-   * Multiple liquidity pools require
-   * additional gas.
-   */
-  return (
-    MULTI_HOP_SWAP_GAS_LIMIT
-  );
 }
 
 async function getWalletContext() {
@@ -269,15 +215,9 @@ export async function approveRouter({
   const approvalAmount = BigInt(String(amountRaw));
   if (approvalAmount <= 0n) throw new Error("Invalid approval amount");
 
-  const transaction =
-    await token.approve(
-      CONTRACT_ADDRESSES.ROUTER,
-      approvalAmount,
-      {
-        gasLimit:
-          APPROVE_GAS_LIMIT,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    token.approve, [CONTRACT_ADDRESSES.ROUTER, approvalAmount], signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -383,11 +323,6 @@ export async function executeTokenSwap({
         60
     );
 
-  const gasLimit =
-    getSwapGasLimit(
-      normalizedPath
-    );
-
   const router =
     new Contract(
       CONTRACT_ADDRESSES.ROUTER,
@@ -412,17 +347,11 @@ export async function executeTokenSwap({
     );
   }
 
-  const transaction =
-    await router.swapExactTokensForTokens(
-      amountIn,
-      amountOutMin,
-      normalizedPath,
-      destination,
-      deadline,
-      {
-        gasLimit,
-      }
-    );
+  const transaction = await sendEstimatedTransaction(
+    router.swapExactTokensForTokens,
+    [amountIn, amountOutMin, normalizedPath, destination, deadline],
+    signer
+  );
 
   const receipt =
     await transaction.wait();
@@ -449,7 +378,6 @@ export async function executeTokenSwap({
         ?.toString() ||
       null,
 
-    gasLimit:
-      gasLimit.toString(),
+    gasLimit: transaction.gasLimit.toString(),
   };
 }

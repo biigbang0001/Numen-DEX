@@ -12,11 +12,13 @@ const API_BASE_URL =
 // GENERIC API REQUEST
 // ==========================================
 
-async function apiGet(
+async function apiRequest(
   endpoint,
   {
     params,
     signal,
+    method = "GET",
+    body,
   } = {}
 ) {
   const normalizedEndpoint =
@@ -61,13 +63,9 @@ async function apiGet(
 
   const response =
     await fetch(url, {
-      method: "GET",
-
-      headers: {
-        Accept:
-          "application/json",
-      },
-
+      method,
+      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
       signal,
     });
 
@@ -101,13 +99,13 @@ async function apiGet(
 // ==========================================
 
 export async function getHealth() {
-  return apiGet(
+  return apiRequest(
     "/health"
   );
 }
 
 export async function getSwapFees(signal) {
-  const { data } = await apiGet("/fees", { signal });
+  const { data } = await apiRequest("/fees", { signal });
   const swap = data?.swapFeeBps;
   const protocol = data?.protocolFeeBps;
   const swapFeeBps = Number.isFinite(swap) && swap >= 0 && swap <= 10_000 ? swap : null;
@@ -122,7 +120,7 @@ export async function getSwapFees(signal) {
 
 export async function getTokens() {
   const result =
-    await apiGet(
+    await apiRequest(
       "/tokens"
     );
 
@@ -144,7 +142,7 @@ export async function getToken(
   }
 
   const result =
-    await apiGet(
+    await apiRequest(
       `/token/${encodeURIComponent(
         address
       )}`
@@ -160,7 +158,7 @@ export async function getToken(
 
 export async function getPools() {
   const result =
-    await apiGet(
+    await apiRequest(
       "/pools"
     );
 
@@ -182,7 +180,7 @@ export async function getPool(
   }
 
   const result =
-    await apiGet(
+    await apiRequest(
       `/pool/${encodeURIComponent(
         address
       )}`
@@ -198,7 +196,7 @@ export async function getPool(
 
 export async function getPoolStats() {
   const result =
-    await apiGet(
+    await apiRequest(
       "/pool-stats"
     );
 
@@ -220,7 +218,7 @@ export async function getSinglePoolStats(
   }
 
   const result =
-    await apiGet(
+    await apiRequest(
       `/pool-stats/${encodeURIComponent(
         address
       )}`
@@ -247,7 +245,7 @@ export async function getPoolSwaps(
     );
   }
 
-  return apiGet(
+  return apiRequest(
     `/pool-swaps/${encodeURIComponent(
       address
     )}`,
@@ -295,7 +293,7 @@ export async function getQuote({
   }
 
   const result =
-    await apiGet(
+    await apiRequest(
       "/quote",
       {
         params: {
@@ -315,13 +313,29 @@ export async function getQuote({
 
 export {
   API_BASE_URL,
-  apiGet,
+  apiRequest as apiGet,
 };
 // Historical prices come from indexed swap events, not generated chart samples.
 export async function getTokenPriceHistory(address, period = "1d", signal) {
   if (!/^0x[a-fA-F0-9]{40}$/.test(String(address))) throw new Error("Invalid token address");
   const allowed = new Set(["1h", "1d", "1w", "1m", "1y", "all"]);
   if (!allowed.has(period)) throw new Error("Invalid chart period");
-  const response = await apiGet(`/token/${encodeURIComponent(address)}/history`, { params: { period }, signal });
+  const response = await apiRequest(`/token/${encodeURIComponent(address)}/history`, { params: { period }, signal });
   return Array.isArray(response.data) ? response.data : [];
+}
+
+export async function getLogoCatalog(signal) {
+  return (await apiRequest("/asset-logos", { signal })).data;
+}
+
+export function assetLogoUrl(address, version) {
+  return API_BASE_URL + "/api/asset-logos/" + address.toLowerCase() + "/" + version + ".png";
+}
+
+export async function getLogoPermission(address, account) {
+  return (await apiRequest("/asset-logos/" + address, { params: { account } })).data;
+}
+
+export async function saveAssetLogo(address, body) {
+  return (await apiRequest("/asset-logos/" + address, { method: "PUT", body })).data;
 }

@@ -1,23 +1,16 @@
+import { AssetLogo } from "../common/AssetLogo";
 import NumenLogo from "../common/NumenLogo";
+import TokenHolding from "../common/TokenHolding";
 import {
   TOKEN_ADDRESSES,
 } from "../../config/network";
-
-function getTokenInitial(symbol) {
-  if (!symbol) {
-    return "?";
-  }
-
-  return symbol
-    .trim()
-    .charAt(0)
-    .toUpperCase();
-}
 
 function TokenRow({
   token,
   onSelect,
   disabled = false,
+  rawBalance,
+  showBalance,
 }) {
   if (!token) {
     return null;
@@ -38,6 +31,7 @@ function TokenRow({
   return (
     <button
       type="button"
+      data-token-address={token.address.toLowerCase()}
       className={`token-row ${
         disabled
           ? "token-row-disabled"
@@ -52,18 +46,8 @@ function TokenRow({
             size={40}
             alt="NUMN"
           />
-        ) : token.logoURI ? (
-          <img
-            src={token.logoURI}
-            alt={token.symbol}
-            className="token-row-logo"
-          />
         ) : (
-          <div className="token-row-placeholder">
-            {getTokenInitial(
-              token.symbol
-            )}
-          </div>
+          <span className="token-row-placeholder"><AssetLogo token={token} /></span>
         )}
 
         <div className="token-row-details">
@@ -71,17 +55,16 @@ function TokenRow({
             {token.symbol}
           </div>
 
-          <div className="token-row-name">
+          <div className="token-row-name" title={token.address}>
             {token.name}
           </div>
         </div>
       </div>
 
-      {disabled && (
-        <span className="token-row-selected">
-          Selected
-        </span>
-      )}
+      <span className="token-row-end">
+        {showBalance && <TokenHolding token={token} raw={rawBalance} />}
+        {disabled && <span className="token-row-selected">Selected</span>}
+      </span>
     </button>
   );
 }

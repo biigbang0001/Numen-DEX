@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import {
   useEffect,
   useMemo,
@@ -5,6 +6,8 @@ import {
 } from "react";
 
 import TokenRow from "./TokenRow";
+import useTokenHoldings from "../../hooks/useTokenHoldings";
+import { sortByHoldings } from "../../services/tokenHoldings";
 
 function normalizeSearchValue(value) {
   return String(value || "")
@@ -15,6 +18,7 @@ function normalizeSearchValue(value) {
 function TokenSelector({
   open,
   tokens = [],
+  account,
   loading = false,
   error = "",
   selectedToken = null,
@@ -25,6 +29,7 @@ function TokenSelector({
 }) {
   const [search, setSearch] =
     useState("");
+  const balances = useTokenHoldings(tokens, open ? account : "");
 
   useEffect(() => {
     if (!open) {
@@ -127,7 +132,7 @@ function TokenSelector({
     onClose?.();
   };
 
-  return (
+  return createPortal(
     <div
       className="token-selector-overlay"
       onMouseDown={
@@ -229,7 +234,7 @@ function TokenSelector({
 
           {!loading &&
             !error &&
-            filteredTokens.map(
+            sortByHoldings(filteredTokens, balances).map(
               (token) => {
                 const address =
                   token.address?.toLowerCase();
@@ -248,6 +253,8 @@ function TokenSelector({
                       token.address
                     }
                     token={token}
+                    showBalance={Boolean(account)}
+                    rawBalance={balances?.get(address)}
                     disabled={
                       isSelected ||
                       isExcluded
@@ -268,7 +275,8 @@ function TokenSelector({
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

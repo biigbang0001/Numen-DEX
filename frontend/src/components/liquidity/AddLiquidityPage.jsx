@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { PoolFeeRate } from "../common/SwapFees";
 import "./AddLiquidityPage.css";
 
@@ -252,37 +253,7 @@ function TokenIcon({
     );
   }
 
-  if (token.logoURI) {
-    return (
-      <img
-        src={token.logoURI}
-        alt={
-          token.symbol ||
-          "Token"
-        }
-        className="liquidity-token-logo"
-        style={{
-          width: size,
-          height: size,
-        }}
-      />
-    );
-  }
-
-  return (
-    <span
-      className="liquidity-generic-token"
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      {token.symbol
-        ?.charAt(0)
-        ?.toUpperCase() ||
-        "?"}
-    </span>
-  );
+  return <span className="liquidity-generic-token" style={{ width: size, height: size }}><AssetLogo token={token} /></span>;
 }
 
 function AddLiquidityPage({
@@ -1949,6 +1920,7 @@ function AddLiquidityPage({
       </section>
 
       <TokenSelector
+        account={isNumenNetwork ? account : ""}
         open={
           Boolean(
             tokenSelectorSide

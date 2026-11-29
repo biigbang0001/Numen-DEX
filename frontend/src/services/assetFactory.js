@@ -1,9 +1,9 @@
 import { ethers } from "ethers";
 import { ASSET_PROTOCOL_ADDRESSES } from "../config/assetProtocol";
 import { NUMEN_NETWORK } from "../config/network";
+import sendEstimatedTransaction from "./sendEstimatedTransaction";
 
 const ZERO_ADDRESS = ethers.ZeroAddress;
-const ZERO_HASH = ethers.ZeroHash;
 const SUPPLY_MODELS = { fixed: 1, capped: 2, uncapped: 3 };
 
 const COMMON_EVENT_INPUTS = [
@@ -48,9 +48,9 @@ function factoryAbi(functionName, eventName, components) {
 }
 
 const FACTORIES = {
-  fungible: { address: ASSET_PROTOCOL_ADDRESSES.FUNGIBLE_FACTORY, fn: "createFungibleAsset", event: "FungibleAssetCreated", abi: factoryAbi("createFungibleAsset", "FungibleAssetCreated", FUNGIBLE_COMPONENTS), gasLimit: 8_000_000n },
-  erc721: { address: ASSET_PROTOCOL_ADDRESSES.ERC721_FACTORY, fn: "createERC721Asset", event: "ERC721AssetCreated", abi: factoryAbi("createERC721Asset", "ERC721AssetCreated", ERC721_COMPONENTS), gasLimit: 8_000_000n },
-  erc1155: { address: ASSET_PROTOCOL_ADDRESSES.ERC1155_FACTORY, fn: "createERC1155Asset", event: "ERC1155AssetCreated", abi: factoryAbi("createERC1155Asset", "ERC1155AssetCreated", ERC1155_COMPONENTS), gasLimit: 8_000_000n },
+  fungible: { address: ASSET_PROTOCOL_ADDRESSES.FUNGIBLE_FACTORY, fn: "createFungibleAsset", event: "FungibleAssetCreated", abi: factoryAbi("createFungibleAsset", "FungibleAssetCreated", FUNGIBLE_COMPONENTS) },
+  erc721: { address: ASSET_PROTOCOL_ADDRESSES.ERC721_FACTORY, fn: "createERC721Asset", event: "ERC721AssetCreated", abi: factoryAbi("createERC721Asset", "ERC721AssetCreated", ERC721_COMPONENTS) },
+  erc1155: { address: ASSET_PROTOCOL_ADDRESSES.ERC1155_FACTORY, fn: "createERC1155Asset", event: "ERC1155AssetCreated", abi: factoryAbi("createERC1155Asset", "ERC1155AssetCreated", ERC1155_COMPONENTS) },
 };
 
 function address(value, label) {
@@ -150,7 +150,7 @@ export async function createAssetContract({ form, account }) {
   if (!spec) throw new Error("Unsupported asset standard.");
   const config = kind === "fungible" ? fungibleConfig(form, creator) : kind === "erc721" ? erc721Config(form, creator) : erc1155Config(form, creator);
   const contract = new ethers.Contract(address(spec.address, "Factory"), spec.abi, signer);
-  const tx = await contract[spec.fn](config, { gasLimit: spec.gasLimit });
+  const tx = await sendEstimatedTransaction(contract[spec.fn], [config], signer);
   const receipt = await tx.wait();
   if (!receipt || Number(receipt.status) !== 1) throw new Error("Asset creation transaction failed.");
   const event = parseCreated(contract, receipt, spec.event);

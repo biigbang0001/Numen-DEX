@@ -1,3 +1,5 @@
+import { formatSwapAmount, normalizeSwap, poolToken } from "../../services/swapHistory";
+import { AssetLogo } from "../common/AssetLogo";
 import { PoolFeeRate } from "../common/SwapFees";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -100,17 +102,6 @@ function ratio(value) {
   return parsed.toFixed(2);
 }
 
-function amount(value) {
-  const parsed = finiteNumber(value);
-  if (parsed === null) return "—";
-  if (parsed === 0) return "0";
-  if (Math.abs(parsed) < 0.000001) return parsed < 0 ? "-<0.000001" : "<0.000001";
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 6,
-  }).format(parsed);
-}
-
 function formatTime(value) {
   if (!value) return "—";
   const date = new Date(value);
@@ -140,31 +131,16 @@ function poolAddress(pool) {
   return pool?.pairAddress || pool?.poolAddress || pool?.address || "";
 }
 
-function poolToken(pool, side) {
-  const nested = pool?.[side];
-
-  return {
-    address:
-      nested?.address ||
-      pool?.[`${side}Address`] ||
-      "",
-    symbol:
-      nested?.symbol ||
-      pool?.[`${side}Symbol`] ||
-      "TOKEN",
-  };
-}
-
 function poolSymbols(pool) {
   const left = poolToken(pool, "token0").symbol;
   const right = poolToken(pool, "token1").symbol;
   return `${left} / ${right}`;
 }
 
-function TokenMark({ symbol }) {
+function TokenMark({ symbol, address }) {
   return (
     <span className="explore-token-mark">
-      {String(symbol || "?").slice(0, 1).toUpperCase()}
+      <AssetLogo address={address} symbol={symbol} />
     </span>
   );
 }
@@ -267,29 +243,6 @@ function getTokenVolume(token, period) {
   };
 
   return token?.[fields[period]] ?? null;
-}
-
-function normalizeSwap(swap, pool) {
-  const token0 = poolToken(pool, "token0");
-  const token1 = poolToken(pool, "token1");
-
-  const amount0In = finiteNumber(swap?.amount0In) || 0;
-  const amount0Out = finiteNumber(swap?.amount0Out) || 0;
-  const amount1In = finiteNumber(swap?.amount1In) || 0;
-  const amount1Out = finiteNumber(swap?.amount1Out) || 0;
-
-  return {
-    id: `${swap?.txHash || "swap"}-${swap?.logIndex ?? swap?.blockNumber ?? 0}`,
-    timestamp: swap?.blockTimestamp || swap?.timestamp || null,
-    type: "swap",
-    usd: swap?.usd ?? swap?.amountUsd ?? swap?.valueUsd ?? null,
-    token0,
-    token1,
-    amount0: amount0In > 0 ? amount0In : amount0Out > 0 ? -amount0Out : 0,
-    amount1: amount1In > 0 ? amount1In : amount1Out > 0 ? -amount1Out : 0,
-    wallet: swap?.sender || swap?.to || swap?.wallet || "",
-    txHash: swap?.txHash || "",
-  };
 }
 
 function extractSwaps(response) {
@@ -555,7 +508,7 @@ export default function ExplorePage({
     return transactions.filter((transaction) =>
       [
         transaction.type,
-        transaction.wallet,
+        transaction.recipient,
         transaction.txHash,
         transaction.token0?.symbol,
         transaction.token1?.symbol,
@@ -766,7 +719,7 @@ export default function ExplorePage({
 
                       <td>
                         <div className="explore-token-cell">
-                          <TokenMark symbol={token.symbol} />
+                          <TokenMark address={token.address} symbol={token.symbol} />
                           <span>
                             <strong>{token.name}</strong>
                             <small>{token.symbol}</small>
@@ -873,8 +826,8 @@ export default function ExplorePage({
                       <td>
                         <div className="explore-pool-cell">
                           <div className="explore-pair-icons">
-                            <TokenMark symbol={poolToken(pool, "token0").symbol} />
-                            <TokenMark symbol={poolToken(pool, "token1").symbol} />
+                            <TokenMark {...poolToken(pool, "token0")} />
+                            <TokenMark {...poolToken(pool, "token1")} />
                           </div>
 
                           <span>
@@ -913,7 +866,7 @@ export default function ExplorePage({
                     <th className="numeric">USD</th>
                     <th className="numeric">Token 0 Amount</th>
                     <th className="numeric">Token 1 Amount</th>
-                    <th>Wallet</th>
+                    <th>Recipient</th>
                   </tr>
                 </thead>
 
@@ -925,9 +878,9 @@ export default function ExplorePage({
                       <td>
                         <div className="explore-transaction-type">
                           <span>Swap</span>
-                          <strong>{transaction.token0?.symbol || "TOKEN"}</strong>
-                          <small>for</small>
-                          <strong>{transaction.token1?.symbol || "TOKEN"}</strong>
+                          {transaction.tokenIn && transaction.tokenOut && (<>
+                            <strong>{transaction.tokenIn}</strong><small>for</small><strong>{transaction.tokenOut}</strong>
+                          </>)}
                         </div>
                       </td>
 
@@ -936,17 +889,17 @@ export default function ExplorePage({
                       </td>
 
                       <td className="numeric transaction-amount">
-                        <strong>{amount(transaction.amount0)}</strong>
+                        <strong title={transaction.token0.amount}>{formatSwapAmount(transaction.token0.amount)}</strong>
                         <small>{transaction.token0?.symbol || "TOKEN"}</small>
                       </td>
 
                       <td className="numeric transaction-amount">
-                        <strong>{amount(transaction.amount1)}</strong>
+                        <strong title={transaction.token1.amount}>{formatSwapAmount(transaction.token1.amount)}</strong>
                         <small>{transaction.token1?.symbol || "TOKEN"}</small>
                       </td>
 
-                      <td className="mono">
-                        {shortAddress(transaction.wallet)}
+                      <td className="mono" title={transaction.recipient}>
+                        {shortAddress(transaction.recipient)}
                       </td>
                     </tr>
                   ))}

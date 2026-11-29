@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolTable.css";
 
@@ -92,6 +93,7 @@ function formatApr(value) {
 // ==========================================
 
 function TokenIcon({
+  address,
   symbol,
   position,
 }) {
@@ -102,9 +104,7 @@ function TokenIcon({
       .trim()
       .toUpperCase();
 
-  const firstLetter =
-    normalizedSymbol
-      .charAt(0) || "?";
+
 
   return (
     <div
@@ -115,7 +115,7 @@ function TokenIcon({
       }`}
       title={normalizedSymbol}
     >
-      {firstLetter}
+      <AssetLogo address={address} symbol={symbol} />
     </div>
   );
 }
@@ -236,6 +236,7 @@ function PoolTable({
                       <div className="pool-table-pool">
                         <div className="pool-token-icons">
                           <TokenIcon
+                            address={token0.address || token0}
                             symbol={
                               token0Symbol
                             }
@@ -243,6 +244,7 @@ function PoolTable({
                           />
 
                           <TokenIcon
+                            address={token1.address || token1}
                             symbol={
                               token1Symbol
                             }

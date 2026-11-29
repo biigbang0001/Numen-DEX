@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { useSwapFees } from "../../hooks/useSwapFees";
 import { PoolFeeRate } from "../common/SwapFees";
 import "./PoolsPage.css";
@@ -204,41 +205,7 @@ function PositionTokenIcon({
     );
   }
 
-  if (
-    token.logoURI
-  ) {
-    return (
-      <img
-        src={
-          token.logoURI
-        }
-        alt={
-          token.symbol ||
-          "Token"
-        }
-        className="position-token-image"
-        style={{
-          width: size,
-          height: size,
-        }}
-      />
-    );
-  }
-
-  return (
-    <span
-      className="position-token-fallback"
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      {token.symbol
-        ?.charAt(0)
-        ?.toUpperCase() ||
-        "?"}
-    </span>
-  );
+  return <span className="position-token-fallback" style={{ width: size, height: size }}><AssetLogo token={token} /></span>;
 }
 
 // ========================================

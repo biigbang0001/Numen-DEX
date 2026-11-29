@@ -1438,3 +1438,14 @@
   color: #15803d;
 }
 
+.asset-logo-editor { max-width: 640px; margin: 0 auto; }
+.asset-logo-editor fieldset { display: grid; min-width: 0; border: 0; padding: 0; margin: 20px 0; gap: 16px; }
+.asset-logo-field { display: grid; gap: 12px; }
+.asset-logo-preview, .asset-logo-current { display: flex; align-items: center; gap: 12px; }
+.asset-logo-preview img, .asset-logo-sample { display: grid; place-items: center; width: 48px; height: 48px; object-fit: contain; border-radius: 50%; background: var(--surface-soft); }
+.asset-logo-hint, .asset-logo-current small { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.asset-logo-field .asset-logo-picker { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); }
+.asset-logo-picker > span { flex: none; color: var(--text); }
+.asset-logo-picker small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-logo-picker input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.asset-logo-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

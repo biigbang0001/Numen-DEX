@@ -1,3 +1,4 @@
+import { LogoField } from "./AssetLogoEditor";
 const ASSET_CATEGORIES = [
   { value: 0, label: "Unspecified" },
   { value: 1, label: "Currency" },
@@ -259,6 +260,10 @@ function AssetIdentityStep({
         </div>
       </div>
 
+      <div className="asset-studio-form-section">
+        <LogoField logo={form.dexLogo} onChange={value => update("dexLogo", value)} />
+        <p className="asset-logo-hint">Optional. After creation, sign a message to publish the logo on Numen DEX.</p>
+      </div>
       <div className="asset-studio-form-section">
         <div className="asset-studio-section-heading">
           <h3>

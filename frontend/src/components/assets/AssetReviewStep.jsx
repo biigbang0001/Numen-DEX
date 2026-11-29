@@ -197,6 +197,7 @@ function AssetReviewStep({
           value={form.symbol}
         />
 
+        {form.dexLogo && <div className="asset-studio-review-row"><span>DEX logo</span><img className="asset-logo-sample" src={form.dexLogo.preview} alt="Token logo preview" /></div>}
         <ReviewRow
           label="Asset class"
           value={

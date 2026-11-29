@@ -1,3 +1,4 @@
+import { AssetLogo } from "../common/AssetLogo";
 import { SwapFeeNotice } from "../common/SwapFees";
 import "./SwapCard.css";
 import {
@@ -101,34 +102,7 @@ function TokenIcon({
     );
   }
 
-  if (token.logoURI) {
-    return (
-      <img
-        src={token.logoURI}
-        alt={token.symbol}
-        className="selected-token-logo"
-        style={{
-          width: size,
-          height: size,
-        }}
-      />
-    );
-  }
-
-  return (
-    <span
-      className="generic-token-logo"
-      style={{
-        width: size,
-        height: size,
-      }}
-    >
-      {token.symbol
-        ?.charAt(0)
-        .toUpperCase() ||
-        "?"}
-    </span>
-  );
+  return <span className="generic-token-logo" style={{ width: size, height: size }}><AssetLogo token={token} /></span>;
 }
 
 function SwapCard({
@@ -1496,6 +1470,7 @@ function SwapCard({
       </section>
 
       <TokenSelector
+        account={isNumenNetwork ? account : ""}
         open={
           Boolean(
             tokenSelectorSide

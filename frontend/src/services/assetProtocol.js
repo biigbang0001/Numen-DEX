@@ -1,3 +1,4 @@
+import sendEstimatedTransaction from "./sendEstimatedTransaction";
 import { ethers } from "ethers";
 import { ASSET_PROTOCOL_ADDRESSES } from "../config/assetProtocol";
 
@@ -41,7 +42,7 @@ export async function createAssetProperties({ signer, assetId, properties = [], 
   for (let i = 0; i < properties.length; i += 1) {
     const p = properties[i];
     onProgress?.(`Writing property ${i + 1}/${properties.length}: ${p.label || p.key}`);
-    const tx = await contract.createProperty(assetId, String(p.key).trim(), Number(p.valueType), encodeProperty(p), String(p.unit || "").trim(), { gasLimit: 650_000n });
+    const tx = await sendEstimatedTransaction(contract.createProperty, [assetId, String(p.key).trim(), Number(p.valueType), encodeProperty(p), String(p.unit || "").trim()], signer);
     const receipt = await tx.wait();
     results.push({ key: p.key, transactionHash: receipt.hash || tx.hash });
   }
@@ -58,7 +59,7 @@ export async function registerAssetObject({ signer, account, admin, form }) {
   const metadataHash = ethers.keccak256(ethers.toUtf8Bytes(JSON.stringify(objectMetadata)));
   const contract = new ethers.Contract(ASSET_PROTOCOL_ADDRESSES.OBJECT_REGISTRY, OBJECT_ABI, signer);
   const request = { creator: account, controller: admin, modelURI, modelHash, modelFormat: String(form.modelFormat || "").trim(), spectralFingerprint: fingerprint, spectralAlgorithm: "", spectralVersion: "", metadataURI: "", metadataHash };
-  const tx = await contract.registerObject(request, { gasLimit: 1_200_000n });
+  const tx = await sendEstimatedTransaction(contract.registerObject, [request], signer);
   const receipt = await tx.wait();
   let objectId = null;
   for (const log of receipt.logs || []) { try { const parsed = contract.interface.parseLog(log); if (parsed?.name === "ObjectRegistered") { objectId = parsed.args.objectId; break; } } catch { /* ignore */ } }
@@ -68,7 +69,7 @@ export async function registerAssetObject({ signer, account, admin, form }) {
 
 export async function bindAssetObject({ signer, assetId, objectId, linkType = 1 }) {
   const contract = new ethers.Contract(ASSET_PROTOCOL_ADDRESSES.OBJECT_BINDING, BINDING_ABI, signer);
-  const tx = await contract.bindObject(assetId, objectId, linkType, { gasLimit: 900_000n });
+  const tx = await sendEstimatedTransaction(contract.bindObject, [assetId, objectId, linkType], signer);
   const receipt = await tx.wait();
   return { transactionHash: receipt.hash || tx.hash };
 }
@@ -80,13 +81,13 @@ export async function getAssetRecord({ provider, assetId }) {
 
 export async function createAttestation({ signer, request }) {
   const contract = new ethers.Contract(ASSET_PROTOCOL_ADDRESSES.ATTESTATION_REGISTRY, ATTESTATION_ABI, signer);
-  const tx = await contract.createAttestation(request, { gasLimit: 900_000n }); return (await tx.wait()).hash || tx.hash;
+  const tx = await sendEstimatedTransaction(contract.createAttestation, [request], signer); return (await tx.wait()).hash || tx.hash;
 }
 export async function registerDocument({ signer, request }) {
   const contract = new ethers.Contract(ASSET_PROTOCOL_ADDRESSES.DOCUMENT_REGISTRY, DOCUMENT_ABI, signer);
-  const tx = await contract.registerDocument(request, { gasLimit: 900_000n }); return (await tx.wait()).hash || tx.hash;
+  const tx = await sendEstimatedTransaction(contract.registerDocument, [request], signer); return (await tx.wait()).hash || tx.hash;
 }
 export async function recordProvenance({ signer, assetId, eventType, relatedAddress = ethers.ZeroAddress, dataURI = "", dataHash = ZERO_HASH }) {
   const contract = new ethers.Contract(ASSET_PROTOCOL_ADDRESSES.PROVENANCE_REGISTRY, PROVENANCE_ABI, signer);
-  const tx = await contract.recordProvenance(assetId, eventType, relatedAddress, dataURI, dataHash, { gasLimit: 700_000n }); return (await tx.wait()).hash || tx.hash;
+  const tx = await sendEstimatedTransaction(contract.recordProvenance, [assetId, eventType, relatedAddress, dataURI, dataHash], signer); return (await tx.wait()).hash || tx.hash;
 }
