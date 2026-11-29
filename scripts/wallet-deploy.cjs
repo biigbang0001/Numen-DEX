@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const execFile = require("node:util").promisify(require("node:child_process").execFile);
 const { ethers, artifacts } = require("hardhat");
 const project = require("../config/project.json");
 
@@ -50,7 +51,7 @@ function openSession() {
   if (!fs.existsSync(sessionFile)) return { project: project.id, chainId: project.chainId, operator: owner, hashes: {} };
   const s = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
   if (s.operator !== owner || s.project !== project.id || s.chainId !== project.chainId) throw new Error("Unexpected operator session.");
-  return { project: s.project, chainId: s.chainId, operator: s.operator, hashes: s.hashes || {}, pending: s.pending };
+  return { project: s.project, chainId: s.chainId, operator: s.operator, hashes: s.hashes || {}, pending: s.pending, published: s.published };
 }
 
 // Numen can also advance a mapped account's nonce through a native extrinsic.
@@ -81,6 +82,7 @@ async function verify(hash, data) {
 async function serve() {
   const session = openSession();
   const verified = new Map();
+  let activationError;
   const waiting = (completed, message) => ({ completed, waiting: true, message });
   async function state(prepare = false) {
     const [head, finalized] = await Promise.all([rpc.getBlock("latest"), rpc.getBlock("finalized")]);
@@ -109,13 +111,23 @@ async function serve() {
         let hash = candidate.hash;
         let block;
         if (!hash) ({ hash, block } = await recoverHash(candidate, head.number));
-        const record = hash && await verify(hash, data);
+        let record = hash && await verify(hash, data);
+        if (candidate.hash && !record && nonce > candidate.nonce) {
+          ({ hash, block } = await recoverHash(candidate, head.number));
+          record = hash && await verify(hash, data);
+        }
         if (record?.matches) {
           session.hashes[name] = hash;
           delete session.pending; save(sessionFile, session);
           return state(prepare);
         }
-        if (hash && !record || (record?.block ?? block ?? head.number) > finalized.number) {
+        // A dropped wallet transaction can be retried at the same nonce without creating two contracts.
+        if (hash && !record && nonce === candidate.nonce && finalized.number >= candidate.startBlock + 3 &&
+            !(await rpc.getTransaction(hash)) && await rpc.getTransactionCount(owner, "pending") === nonce) {
+          delete candidate.hash; save(sessionFile, session);
+          return state(prepare);
+        }
+        if ((hash && !record) || (record?.block ?? block ?? head.number) > finalized.number) {
           return waiting(index, "Waiting for the transaction or network finality.");
         }
         // A finalized different transaction or failed deployment consumed the proposed nonce.
@@ -140,9 +152,24 @@ async function serve() {
     const router = new ethers.Contract(contracts.NumenDEXRouter, ["function factory() view returns(address)"], rpc);
     const [admin, recipient, feeTo, factoryAddress] = await Promise.all([factory.feeToSetter(), factory.PROTOCOL_FEE_RECIPIENT(), factory.feeTo(), router.factory()]);
     if (admin !== owner || recipient !== owner || ![ethers.ZeroAddress, owner].includes(feeTo) || factoryAddress !== contracts.NumenDEXFactory) throw new Error("Unexpected exchange configuration.");
-    const manifest = { project: project.id, chainId: project.chainId, operator: owner, contracts, startBlock };
+    const manifest = { project: project.id, chainId: project.chainId, operator: owner, contracts, startBlock, transactions: { ...session.hashes } };
     (await import("../config/deployment.mjs")).validateDeployment(manifest);
     save(output, manifest);
+    const publisher = process.env.NUMEN_DEX_PUBLISHER;
+    if (publisher) {
+      const digest = ethers.id(JSON.stringify(manifest));
+      if (session.published !== digest && !activationError) {
+        try {
+          await execFile("python", [path.resolve(publisher), output], { timeout: 240000, windowsHide: true });
+          session.published = digest;
+          save(sessionFile, session);
+        } catch (error) {
+          activationError = (error.stderr || error.message).trim().slice(-450);
+        }
+      }
+      if (activationError) return { completed: recipes.length, activationError: true, message: "Publishing the deployment needs a retry. " + activationError };
+      return { completed: recipes.length, done: true, message: "Numen DEX and Asset Studio are active on numen-dex.biigbangapp.dev." };
+    }
     return { completed: recipes.length, done: true, message: "All contracts are finalized. The verified deployment manifest is ready." };
   }
 
@@ -158,9 +185,12 @@ async function serve() {
     res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
     if (req.headers.host !== host || (req.method === "POST" && req.headers.origin !== "http://" + host)) { res.writeHead(403); return res.end(); }
     try {
-      if ((req.method === "GET" && req.url === "/state") || (req.method === "POST" && req.url === "/prepare")) {
+      if ((req.method === "GET" && req.url === "/state") || (req.method === "POST" && ["/prepare", "/retry-activation"].includes(req.url))) {
         res.setHeader("Content-Type", "application/json");
-        const result = await serial(() => state(req.method === "POST"));
+        const result = await serial(() => {
+          if (req.url === "/retry-activation") activationError = null;
+          return state(req.url === "/prepare");
+        });
         return res.end(JSON.stringify({ operator: owner, chainId: project.chainId, total: recipes.length, ...result }));
       }
       if (req.method === "POST" && req.url === "/submitted") {

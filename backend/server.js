@@ -265,9 +265,11 @@ connectDatabase();
 // ======================================================
 
 app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    status: "ok",
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    status: ready ? "ok" : "connecting_database",
+    factory: process.env.FACTORY_ADDRESS,
     network: "Numen Mainnet",
     chainId: 32026,
   });

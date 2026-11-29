@@ -9,7 +9,8 @@ async function refresh(prepare = false) {
   field("account").textContent = current.operator;
   field("progress").textContent = current.completed + " / " + current.total + " contrats confirmés";
   field("info").textContent = current.tx ? current.name + " · coût estimé " + current.estimatedCost + " NUMN · " + current.address : current.message;
-  field("sign").disabled = signing || !current.tx;
+  field("sign").textContent = current.activationError ? "Réessayer la publication" : "Signer dans mon portefeuille";
+  field("sign").disabled = signing || (!current.tx && !current.activationError);
   field("sign").hidden = Boolean(current.done);
 }
 async function check() {
@@ -18,6 +19,11 @@ async function check() {
 field("sign").onclick = async () => {
   signing = true; field("sign").disabled = true; field("message").textContent = "";
   try {
+    if (state?.activationError) {
+      const response = await fetch("/retry-activation", { method: "POST" });
+      if (!response.ok) throw new Error((await response.json()).error);
+      return;
+    }
     const wallet = window.ethereum;
     if (!wallet) throw new Error("Ouvre cette page dans le navigateur où ton portefeuille EVM est installé.");
     const [account] = await wallet.request({ method: "eth_requestAccounts" });
